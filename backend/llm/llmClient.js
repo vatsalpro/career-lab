@@ -104,46 +104,29 @@ function parseAndValidate(rawText, schema) {
   return parsed;
 }
 
-function postJson(urlStr, headers, bodyObj, timeoutMs = 7000) {
-  return new Promise((resolve, reject) => {
-    const parsedUrl = new URL(urlStr);
-    const isHttps = parsedUrl.protocol === 'https:';
-    const client = isHttps ? https : http;
-
-    const data = JSON.stringify(bodyObj);
-    const options = {
-      hostname: parsedUrl.hostname,
-      port: parsedUrl.port || (isHttps ? 443 : 80),
-      path: parsedUrl.pathname + parsedUrl.search,
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(data),
-        ...headers
-      },
-      timeout: timeoutMs
-    };
-
-    const req = client.request(options, (res) => {
-      let responseBody = '';
-      res.on('data', chunk => { responseBody += chunk; });
-      res.on('end', () => {
-        resolve({
-          statusCode: res.statusCode,
-          headers: res.headers,
-          body: responseBody
-        });
-      });
-    });
-
-    req.on('error', reject);
-    req.on('timeout', () => {
-      req.destroy();
-      reject(new Error(`Request timeout after ${timeoutMs}ms`));
-    });
-    req.write(data);
-    req.end();
+async function postJson(urlStr, headers, bodyObj, timeoutMs = 8000) {
+  const res = await fetch(urlStr, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'User-Agent': 'CareerLab/1.1',
+      ...headers
+    },
+    body: JSON.stringify(bodyObj),
+    signal: AbortSignal.timeout(timeoutMs)
   });
+
+  const body = await res.text();
+  const headersObj = {};
+  res.headers.forEach((v, k) => {
+    headersObj[k.toLowerCase()] = v;
+  });
+
+  return {
+    statusCode: res.status,
+    headers: headersObj,
+    body
+  };
 }
 
 async function callWith429Retry(requestFn) {
@@ -182,12 +165,11 @@ async function callGroq(prompt, systemPrompt, tier = 'small') {
   throw new Error(`Groq error ${res.statusCode}`);
 }
 
-// 2. Google Gemini Flash Provider
+// 2. Google Gemini Flash Provider (supports both AI Studio AIza... keys and Vertex Express AQ... keys)
 async function callGemini(prompt, systemPrompt) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey.trim().length === 0 || apiKey === 'your_gemini_api_key_here') return null;
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey || apiKey === 'your_gemini_api_key_here') return null;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
   const fullPrompt = `${systemPrompt ? systemPrompt + '\n\n' : ''}USER QUERY:\n${prompt}\n\nIMPORTANT: Return PURE JSON only. No markdown, no commentary.`;
   const body = {
     contents: [{ parts: [{ text: fullPrompt }] }],
@@ -197,12 +179,26 @@ async function callGemini(prompt, systemPrompt) {
     }
   };
 
-  const res = await callWith429Retry(() => postJson(url, {}, body));
-  if (res.statusCode >= 200 && res.statusCode < 300) {
-    const json = JSON.parse(res.body);
-    return json.candidates?.[0]?.content?.parts?.[0]?.text;
+  const endpoints = apiKey.startsWith('AQ.')
+    ? [
+        `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`
+      ]
+    : [
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`
+      ];
+
+  let lastStatus = 0;
+  for (const url of endpoints) {
+    const res = await callWith429Retry(() => postJson(url, {}, body));
+    lastStatus = res.statusCode;
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      const json = JSON.parse(res.body);
+      const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text) return text;
+    }
   }
-  throw new Error(`Gemini error ${res.statusCode}`);
+  throw new Error(`Gemini error ${lastStatus}`);
 }
 
 // 3. OpenRouter Free Provider
