@@ -3,7 +3,7 @@ const { db } = require('../config/db');
 
 exports.handleChatMessage = async (req, res) => {
   try {
-    const { message, context: clientContext } = req.body;
+    const { message, history = [], context: clientContext } = req.body || {};
 
     if (!message || typeof message !== 'string' || message.trim().length === 0) {
       return res.status(400).json({
@@ -12,33 +12,38 @@ exports.handleChatMessage = async (req, res) => {
       });
     }
 
-    // Build user context
     const context = { ...(clientContext || {}) };
 
-    // If user is logged in, pull personalized details from DB
     if (req.user && req.user.userId) {
       const userId = req.user.userId;
       const userRecord = db.findOne('users', { id: userId });
+      const profile = db.findOne('profiles', { userId });
+
       if (userRecord) {
         context.userName = userRecord.name;
-        context.userRole = userRecord.role;
+      }
+      if (profile) {
+        context.userName = profile.name || context.userName;
+        context.preferredTrack = profile.preferredTrack || context.preferredTrack;
+        context.targetRole = profile.careerGoal || context.targetRole;
       }
 
-      // Check latest gap analysis
       const analyses = db.find('analyses', { userId });
       if (analyses && analyses.length > 0) {
         const latest = analyses[analyses.length - 1];
-        context.targetRole = latest.targetRole || context.targetRole;
-        context.readinessScore = latest.readinessScore || context.readinessScore;
+        context.targetRole = latest.roleTitle || latest.targetRole || context.targetRole;
+        context.readinessScore = latest.readinessScore ?? context.readinessScore;
         context.missingSkills = (latest.missingSkills || []).map(s => s.name || s);
         context.verifiedSkills = (latest.matchedSkills || []).map(s => s.name || s);
       }
     }
 
-    const result = await generateChatResponse(message, context);
+    const result = await generateChatResponse(message, context, history);
 
     return res.json({
       success: true,
+      source: result.source || 'fallback',
+      provider: result.provider || null,
       reply: result.reply,
       suggestedChips: result.suggestedChips || [],
       timestamp: new Date().toISOString()
@@ -49,7 +54,7 @@ exports.handleChatMessage = async (req, res) => {
       success: false,
       message: 'Failed to process AI chat message.',
       reply: 'I encountered an unexpected issue. Please ask again or select one of the suggested topics below.',
-      suggestedChips: ['How to improve resume?', 'How to bridge skill gaps?', 'Start AI Quiz']
+      suggestedChips: ['Give me mock interview questions', 'How to bridge my skill gaps?']
     });
   }
 };

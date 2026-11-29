@@ -269,16 +269,33 @@ test('6. End-to-End Multi-Scenario Flow: Web Dev, Data Analytics, and AI/ML Misc
 });
 
 test('7. Resilient LLM Fallback Chain with ZERO Keys', async () => {
-  const fallbackResult = await generateJson({
-    task: 'fit_explanation',
-    prompt: 'Evaluate student performance with zero external keys.',
-    fallbackData: {
-      summary: 'Context-grounded fallback summary',
-      topCareerTrack: 'Web',
-      earlySignalDisclaimer: 'Early signal'
+  const savedKeys = {
+    GROQ_API_KEY: process.env.GROQ_API_KEY,
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+    OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+    OLLAMA_ENABLED: process.env.OLLAMA_ENABLED
+  };
+  delete process.env.GROQ_API_KEY;
+  delete process.env.GEMINI_API_KEY;
+  delete process.env.OPENROUTER_API_KEY;
+  delete process.env.OLLAMA_ENABLED;
+
+  try {
+    const fallbackResult = await generateJson({
+      task: 'fit_explanation_zero_keys_test',
+      prompt: `Evaluate student performance with zero external keys (${Date.now()}).`,
+      fallbackData: {
+        summary: 'Context-grounded fallback summary',
+        topCareerTrack: 'Web',
+        earlySignalDisclaimer: 'Early signal'
+      }
+    });
+    assert.strictEqual(fallbackResult.topCareerTrack, 'Web');
+  } finally {
+    for (const [k, v] of Object.entries(savedKeys)) {
+      if (v !== undefined) process.env[k] = v;
     }
-  });
-  assert.strictEqual(fallbackResult.topCareerTrack, 'Web');
+  }
 });
 
 test('8. Vercel Serverless Entrypoint & Stateless JWT Cold-Start Hydration', async () => {
@@ -320,5 +337,27 @@ test('8. Vercel Serverless Entrypoint & Stateless JWT Cold-Start Hydration', asy
   } finally {
     await new Promise(resolve => server.close(resolve));
     await require('../scripts/seed').seed();
+  }
+});
+
+test('9. Lumi Multi-Turn Chat Endpoint & Fallback Resilience', async () => {
+  const vercelApp = require('../../api/index');
+  const server = await new Promise(resolve => {
+    const s = vercelApp.listen(0, '127.0.0.1', () => resolve(s));
+  });
+  const { port } = server.address();
+
+  try {
+    const turn1 = await requestJson(port, 'POST', '/api/chat', {
+      message: 'Give me a short binary search snippet in JavaScript',
+      history: [],
+      context: { userName: 'Meera', targetRole: 'Frontend Engineer', missingSkills: ['Algorithms'] }
+    });
+    assert.strictEqual(turn1.status, 200);
+    assert.strictEqual(turn1.body.success, true);
+    assert.ok(typeof turn1.body.reply === 'string' && turn1.body.reply.length > 20);
+    assert.ok(Array.isArray(turn1.body.suggestedChips) && turn1.body.suggestedChips.length > 0);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
   }
 });

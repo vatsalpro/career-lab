@@ -139,33 +139,43 @@ async function callWith429Retry(requestFn) {
   return res;
 }
 
-// 1. Groq Provider
+// 1. Groq Provider (supports openai/gpt-oss-120b, openai/gpt-oss-20b, and qwen/qwen3.8-27b)
 async function callGroq(prompt, systemPrompt, tier = 'small') {
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey || apiKey.trim().length === 0) return null;
+  const apiKey = (process.env.GROQ_API_KEY || '').trim();
+  if (!apiKey) return null;
 
-  const model = tier === 'large' ? 'llama-3.3-70b-versatile' : 'llama-3.1-8b-instant';
+  const models = tier === 'large'
+    ? ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b']
+    : ['openai/gpt-oss-20b', 'openai/gpt-oss-120b', 'qwen/qwen3.8-27b'];
+
   const url = 'https://api.groq.com/openai/v1/chat/completions';
   const headers = { 'Authorization': `Bearer ${apiKey}` };
-  const body = {
-    model,
-    messages: [
-      { role: 'system', content: systemPrompt || 'You are an expert career evaluation engine. Always respond in valid JSON without code fences.' },
-      { role: 'user', content: prompt }
-    ],
-    temperature: 0.2,
-    response_format: { type: 'json_object' }
-  };
+  let lastStatus = 0;
 
-  const res = await callWith429Retry(() => postJson(url, headers, body));
-  if (res.statusCode >= 200 && res.statusCode < 300) {
-    const json = JSON.parse(res.body);
-    return json.choices?.[0]?.message?.content;
+  for (const model of models) {
+    const body = {
+      model,
+      messages: [
+        { role: 'system', content: systemPrompt || 'You are an expert career evaluation engine. Always respond in valid JSON without code fences.' },
+        { role: 'user', content: prompt }
+      ],
+      temperature: 0.2,
+      max_completion_tokens: 2048,
+      response_format: { type: 'json_object' }
+    };
+
+    const res = await callWith429Retry(() => postJson(url, headers, body, 10000));
+    lastStatus = res.statusCode;
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      const json = JSON.parse(res.body);
+      const content = json.choices?.[0]?.message?.content;
+      if (content && content.trim()) return content;
+    }
   }
-  throw new Error(`Groq error ${res.statusCode}`);
+  throw new Error(`Groq error ${lastStatus}`);
 }
 
-// 2. Google Gemini Flash Provider (supports both AI Studio AIza... keys and Vertex Express AQ... keys)
+// 2. Google Gemini Flash Provider (uses active gemini-3.8-flash / gemini-flash-latest models)
 async function callGemini(prompt, systemPrompt) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey || apiKey === 'your_gemini_api_key_here') return null;
@@ -179,18 +189,11 @@ async function callGemini(prompt, systemPrompt) {
     }
   };
 
-  const endpoints = apiKey.startsWith('AQ.')
-    ? [
-        `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`
-      ]
-    : [
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`
-      ];
-
+  const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest'];
   let lastStatus = 0;
-  for (const url of endpoints) {
-    const res = await callWith429Retry(() => postJson(url, {}, body));
+  for (const model of models) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await callWith429Retry(() => postJson(url, {}, body, 10000));
     lastStatus = res.statusCode;
     if (res.statusCode >= 200 && res.statusCode < 300) {
       const json = JSON.parse(res.body);
@@ -309,8 +312,122 @@ async function generateJson({ task, prompt, systemPrompt, schema, tier = 'small'
   return getPrewrittenFallback(task);
 }
 
+/**
+ * Multi-turn conversational Markdown generator for Lumi Chat Coach.
+ * Uses pure text/markdown mode (avoiding brittle JSON-escaped markdown failures)
+ * across Groq (70b -> 8b) -> Gemini Flash -> OpenRouter -> Ollama.
+ */
+async function generateChatMarkdown({ messages = [], systemPrompt = '' }) {
+  const cleanMessages = messages
+    .filter(m => m && typeof m.text === 'string' && m.text.trim())
+    .slice(-8)
+    .map(m => ({
+      role: m.role === 'user' ? 'user' : 'assistant',
+      content: m.text.trim()
+    }));
+
+  if (cleanMessages.length === 0) return null;
+
+  // 1. Groq (openai/gpt-oss-120b -> openai/gpt-oss-20b -> qwen/qwen3.8-27b)
+  const groqKey = (process.env.GROQ_API_KEY || '').trim();
+  if (groqKey) {
+    for (const model of ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b']) {
+      try {
+        const res = await callWith429Retry(() =>
+          postJson(
+            'https://api.groq.com/openai/v1/chat/completions',
+            { Authorization: `Bearer ${groqKey}` },
+            {
+              model,
+              messages: [
+                { role: 'system', content: systemPrompt },
+                ...cleanMessages
+              ],
+              temperature: 0.45,
+              max_completion_tokens: 2048
+            },
+            12000
+          )
+        );
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          const json = JSON.parse(res.body);
+          const content = json.choices?.[0]?.message?.content;
+          if (content && content.trim()) {
+            return { reply: content.trim(), provider: `Groq (${model})` };
+          }
+        }
+      } catch (err) {
+        console.warn(`[LLM Chat] Groq ${model} error:`, err.message);
+      }
+    }
+  }
+
+  // 2. Google Gemini Flash (gemini-3.5-flash-lite -> gemini-3.8-flash -> gemini-flash-latest)
+  const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
+  if (geminiKey && geminiKey !== 'your_gemini_api_key_here') {
+    const transcript = cleanMessages
+      .map(m => `${m.role === 'user' ? 'Student' : 'Lumi'}: ${m.content}`)
+      .join('\n\n');
+    const body = {
+      contents: [{ parts: [{ text: `${systemPrompt}\n\nConversation:\n${transcript}\n\nLumi:` }] }],
+      generationConfig: { temperature: 0.45, maxOutputTokens: 1500 }
+    };
+
+    for (const model of ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest']) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+      try {
+        const res = await callWith429Retry(() => postJson(url, {}, body, 12000));
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          const json = JSON.parse(res.body);
+          const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text && text.trim()) {
+            return { reply: text.trim(), provider: `Gemini (${model})` };
+          }
+        }
+      } catch (err) {
+        console.warn(`[LLM Chat] Gemini ${model} error:`, err.message);
+      }
+    }
+  }
+
+  // 3. OpenRouter Free
+  const orKey = (process.env.OPENROUTER_API_KEY || '').trim();
+  if (orKey) {
+    try {
+      const res = await callWith429Retry(() =>
+        postJson(
+          'https://openrouter.ai/api/v1/chat/completions',
+          {
+            Authorization: `Bearer ${orKey}`,
+            'HTTP-Referer': 'https://careerlab.local',
+            'X-Title': 'CareerLab'
+          },
+          {
+            model: 'meta-llama/llama-3.3-70b-instruct:free',
+            messages: [{ role: 'system', content: systemPrompt }, ...cleanMessages],
+            temperature: 0.45
+          },
+          7000
+        )
+      );
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        const json = JSON.parse(res.body);
+        const content = json.choices?.[0]?.message?.content;
+        if (content && content.trim()) {
+          return { reply: content.trim(), provider: 'OpenRouter' };
+        }
+      }
+    } catch (err) {
+      console.warn('[LLM Chat] OpenRouter error:', err.message);
+    }
+  }
+
+  return null;
+}
+
 module.exports = {
   generateJson,
+  generateChatMarkdown,
   stripMarkdownCodeFences,
   parseAndValidate,
   getCacheKey

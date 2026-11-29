@@ -1,4 +1,4 @@
-const { generateJson } = require('../llm/llmClient');
+const { generateChatMarkdown } = require('../llm/llmClient');
 
 const KNOWLEDGE_BASE = {
   web: {
@@ -132,7 +132,33 @@ const KNOWLEDGE_BASE = {
   }
 };
 
-async function generateChatResponse(userMessage, context = {}) {
+function buildDynamicFollowUpChips(userMessage, context = {}) {
+  const role = context.targetRole || 'Software Engineer';
+  const topGap = (context.missingSkills || [])[0];
+  const lower = (userMessage || '').toLowerCase();
+
+  if (lower.includes('code') || lower.includes('implement') || lower.includes('example')) {
+    return [
+      'Walk me through edge cases for this',
+      'What time & space complexity is this?',
+      `Ask me a mock ${role} question`
+    ];
+  }
+  if (lower.includes('interview') || lower.includes('question')) {
+    return [
+      'Grade my sample answer to Question 1',
+      'Give me a harder follow-up question',
+      'Show a strong STAR behavioral example'
+    ];
+  }
+  return [
+    topGap ? `How do I learn ${topGap} fast?` : `Mock interview for ${role}`,
+    'Give me a coding challenge to practice',
+    'Review my study plan strategy'
+  ];
+}
+
+async function generateChatResponse(userMessage, context = {}, history = []) {
   const msg = (userMessage || '').trim();
   const lowerMsg = msg.toLowerCase();
 
@@ -148,30 +174,37 @@ async function generateChatResponse(userMessage, context = {}) {
   );
 
   if (hasAnyKey) {
-    const prompt = `Student asked a career/interview question: "${userMessage}".
-Student Context:
+    const systemPrompt = `You are Lumi, CareerLab's warm, sharp, and encouraging AI Career & Technical Interview Coach for college students.
+Student Profile Context:
+- Name: ${context.userName || 'Student'}
+- Career Track: ${context.preferredTrack || 'Exploring Tech'}
 - Target Role: ${context.targetRole || 'Software Engineer'}
-- Current Readiness Score: ${context.readinessScore || 60}%
-- Diagnosed Skill Gaps: ${(context.missingSkills || []).join(', ') || 'General Foundations'}
+- Current Readiness Score: ${context.readinessScore ?? 60}%
+- Verified Strengths: ${(context.verifiedSkills || []).join(', ') || 'Building via trials'}
+- Diagnosed Skill Gaps: ${(context.missingSkills || []).join(', ') || 'Core fundamentals'}
 
-Provide a direct, structured response in Markdown with bullet points, plus 3 short follow-up prompt chips.
-Respond in JSON:
-{
-  "reply": "string (markdown)",
-  "suggestedChips": [ "string", "string", "string" ]
-}`;
+Rules:
+- Directly, thoroughly, and accurately answer ANY question the student asks (coding examples, debugging, concept explanations, career comparisons, mock interviews, resume bullets, system design, or follow-ups).
+- Use clean Markdown (short headings with ###, bullet points, **bold** highlights, and fenced code blocks \`\`\`js or \`\`\`python when showing code). Prefer bullet points over wide Markdown tables so responses read cleanly in a chat sidebar.
+- Keep your tone friendly, modern, and concise (around 120–260 words unless code requires slightly more).`;
+
+    const conversation = [
+      ...(Array.isArray(history) ? history : []),
+      { role: 'user', text: msg }
+    ];
 
     try {
-      const aiResponse = await generateJson({
-        task: 'chat_response',
-        prompt,
-        systemPrompt: 'You are an expert technical career & interview coach. Return structured JSON.'
+      const aiResult = await generateChatMarkdown({
+        messages: conversation,
+        systemPrompt
       });
 
-      if (aiResponse && aiResponse.reply) {
+      if (aiResult && aiResult.reply) {
         return {
-          reply: `${personalizedHeader}${aiResponse.reply}`,
-          suggestedChips: aiResponse.suggestedChips || ['Practice interview questions', 'How to bridge my gaps?']
+          source: 'ai',
+          provider: aiResult.provider,
+          reply: aiResult.reply,
+          suggestedChips: buildDynamicFollowUpChips(msg, context)
         };
       }
     } catch (err) {
@@ -183,6 +216,8 @@ Respond in JSON:
     if (category.keywords.some(kw => lowerMsg.includes(kw))) {
       const res = category.handler(msg, context);
       return {
+        source: 'fallback',
+        provider: 'Offline Knowledge Base',
         reply: `${personalizedHeader}${res.reply}`,
         suggestedChips: res.suggestedChips
       };
@@ -192,7 +227,9 @@ Respond in JSON:
   const role = context.targetRole || 'Software Engineer';
   const gaps = (context.missingSkills || []).slice(0, 3).join(', ') || 'core fundamentals';
   return {
-    reply: `${personalizedHeader}great question on **${msg.replace(/[?.,!]/g, '')}** for your **${role}** path!
+    source: 'fallback',
+    provider: 'Offline Knowledge Base',
+    reply: `${personalizedHeader}Great question on **${msg.replace(/[?.,!]/g, '')}** for your **${role}** path!
 
 1. **Tie Back to Fundamentals**: Hiring loops for **${role}** test how clearly you reason about edge cases, state/data flow, and trade-offs—especially around **${gaps}**.
 2. **Demonstrate Proof-of-Work**: Pair each roadmap skill with a small runnable repo containing clear setup steps and tests.

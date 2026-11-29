@@ -222,6 +222,7 @@ export default function App() {
         onClose={() => setIsCoachOpen(false)}
         context={{
           userName: user?.name || profile?.name || 'Student',
+          preferredTrack: latestGapContext?.careerTrack || preferredTrack || 'Web Development',
           targetRole: latestGapContext?.roleTitle || profile?.careerGoal || 'Software Engineer',
           readinessScore: latestGapContext?.readinessScore ?? 60,
           missingSkills: [
