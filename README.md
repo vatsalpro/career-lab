@@ -4,6 +4,7 @@
 > 🌐 **Live Web App (Vercel):** **[https://career-lab-delta.vercel.app](https://career-lab-delta.vercel.app)**
 > 🎥 **Screen-Recording Demo Video (MP4):** **[Watch Demo Video on Google Drive](https://drive.google.com/file/d/1frWGp72dsJOWiV6voITvqtMsRTlKpTIX/view?usp=sharing)**
 > 📊 **Project Presentation Deck (`CareerLab.pptx`):** **[Download / View in Repo (`docs/CareerLab.pptx`)](./docs/CareerLab.pptx)** • **[Full Demo + PPT Google Drive Folder](https://drive.google.com/drive/folders/1wdtAQLN3zpdkwAlJfUV2X8Qq_YTl526l?usp=sharing)**
+> 👨‍💻 **Author & Organization:** **Vatsal Kumar** (`+919611877514`) • **M S Ramaiah Institute of Technology (MSRIT), Bangalore**
 
 [![Live Demo](https://img.shields.io/badge/Live%20App-career--lab--delta.vercel.app-000000?logo=vercel&logoColor=white)](https://career-lab-delta.vercel.app)
 [![Node.js](https://img.shields.io/badge/Backend-Node.js%20%2B%20Express%205-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
@@ -400,3 +401,15 @@ Built in accordance with hackathon open-source reuse rules (MIT License preserve
 - **Early Diagnostic Signal**: Six 3-minute trials capture real problem-solving signal and intrinsic energy, not multi-month mastery. Fit scores are explicitly labelled *"Early Signal — Retake or Complete Projects to Refine"*.
 - **Algorithmic Fairness**: Readiness, fit, and timelines depend **100% on demonstrated trial telemetry and study hours** — zero demographic, gender, age, or college-tier attributes are collected or used.
 - **Privacy & Secret Safety**: No user resumes or personal PII are stored in the repository; API keys live strictly in gitignored `.env` environment variables.
+
+---
+
+## 12. Author & Organization
+
+| Field | Details |
+|---|---|
+| **Author** | **Vatsal Kumar** |
+| **Phone** | `+919611877514` |
+| **Organization** | **M S Ramaiah Institute of Technology (MSRIT), Bangalore** |
+| **GitHub** | [https://github.com/vatsalpro/career-lab](https://github.com/vatsalpro/career-lab) |
+| **Live Deployment** | [https://career-lab-delta.vercel.app](https://career-lab-delta.vercel.app) |
