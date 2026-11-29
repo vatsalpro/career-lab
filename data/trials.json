@@ -1,0 +1,296 @@
+[
+  {
+    "id": "trial-aiml-1",
+    "careerTrack": "AI/ML",
+    "careerTitle": "AI & Machine Learning",
+    "trialNumber": 1,
+    "type": "reasoning",
+    "title": "Model Diagnostic: The Overfitting Curve",
+    "difficulty": "Beginner",
+    "baseElo": 1000,
+    "targetSkill": "Machine Learning",
+    "scenario": "You are reviewing training logs for an image classification model deployed by an intern. At epoch 1, Train Loss = 0.85, Val Loss = 0.88. By epoch 20, Train Loss = 0.04, but Val Loss = 1.42 with plummeting test accuracy.",
+    "question": "What primary phenomenon is happening here, and what is the single most appropriate immediate intervention?",
+    "options": [
+      {
+        "id": "A",
+        "text": "The model is underfitting due to low learning rate; increase the learning rate 10x and add more layers."
+      },
+      {
+        "id": "B",
+        "text": "The model is overfitting (memorizing training data); apply early stopping, dropout regularization, or collect data augmentation.",
+        "isCorrect": true
+      },
+      {
+        "id": "C",
+        "text": "The validation set is corrupted; delete the validation split and train on all data combined."
+      },
+      {
+        "id": "D",
+        "text": "The loss function is diverging; switch from Cross-Entropy Loss to Mean Squared Error immediately."
+      }
+    ],
+    "hints": [
+      "Notice how the training loss is near zero while validation loss is steadily increasing after epoch 5.",
+      "When training performance diverges sharply from validation performance, the model is failing to generalize to unseen data.",
+      "Overfitting happens when capacity is too high or training proceeds too long without regularization. Early stopping or dropout directly addresses this."
+    ],
+    "misconceptions": {
+      "A": "Underfitting-confusion: Confused overfitting (training loss near zero, validation loss high) with underfitting.",
+      "C": "Validation-removal: Dangerously suggested removing validation split, which hides overfitting rather than solving it.",
+      "D": "Loss-function-mismatch: Suggested MSE for classification without addressing the generalization gap."
+    },
+    "explanation": "When training loss continues decreasing to near zero while validation loss rises from 0.88 to 1.42, the model has memorized the training sample noise (overfitting) rather than learning generalized features. Proper mitigations include early stopping, dropout, weight decay (L2 regularization), and data augmentation."
+  },
+  {
+    "id": "trial-aiml-2",
+    "careerTrack": "AI/ML",
+    "careerTitle": "AI & Machine Learning",
+    "trialNumber": 2,
+    "type": "coding",
+    "title": "Core Algorithm: Cosine Similarity Metric",
+    "difficulty": "Intermediate",
+    "baseElo": 1100,
+    "targetSkill": "Python",
+    "scenario": "In modern RAG and search pipelines, document retrieval relies on computing cosine similarity between query embeddings and document embeddings. Write a clean Python function to calculate this metric.",
+    "instructions": "Implement `cosine_similarity(vec_a, vec_b)` taking two lists of floats of equal length. Return the cosine similarity rounded to 4 decimal places. If either vector has zero magnitude or if vectors are empty, return 0.0.",
+    "starterCode": "import math\n\ndef cosine_similarity(vec_a, vec_b):\n    # Write your implementation here\n    # Formula: (A . B) / (||A|| * ||B||)\n    pass\n",
+    "testCases": [
+      {
+        "input": "[[1.0, 0.0], [1.0, 0.0]]",
+        "expected": "1.0",
+        "call": "cosine_similarity([1.0, 0.0], [1.0, 0.0])"
+      },
+      {
+        "input": "[[1.0, 0.0], [0.0, 1.0]]",
+        "expected": "0.0",
+        "call": "cosine_similarity([1.0, 0.0], [0.0, 1.0])"
+      },
+      {
+        "input": "[[1.0, 2.0, 3.0], [2.0, 4.0, 6.0]]",
+        "expected": "1.0",
+        "call": "cosine_similarity([1.0, 2.0, 3.0], [2.0, 4.0, 6.0])"
+      },
+      {
+        "input": "[[0.0, 0.0], [1.0, 2.0]]",
+        "expected": "0.0",
+        "call": "cosine_similarity([0.0, 0.0], [1.0, 2.0])"
+      }
+    ],
+    "hints": [
+      "Calculate the dot product: sum of vec_a[i] * vec_b[i] for all indices.",
+      "Calculate magnitudes: math.sqrt(sum(x**2 for x in vec_a)) and math.sqrt(sum(y**2 for y in vec_b)).",
+      "Check if either magnitude is 0.0 before dividing to prevent ZeroDivisionError: return round(dot_product / (mag_a * mag_b), 4)."
+    ],
+    "mcqFallback": {
+      "question": "What does a cosine similarity of 0.0 indicate between two vector embeddings in a vector space?",
+      "options": [
+        { "id": "A", "text": "The vectors are completely identical." },
+        { "id": "B", "text": "The vectors are orthogonal (perpendicular / uncorrelated in direction).", "isCorrect": true },
+        { "id": "C", "text": "The vectors point in opposite directions (180 degrees)." },
+        { "id": "D", "text": "One of the vectors has infinite magnitude." }
+      ]
+    },
+    "misconceptions": {
+      "zero_division": "Did not check for zero vector magnitude before division, causing crash on zero vectors.",
+      "euclidean_confusion": "Subtracted distances rather than computing dot product divided by product of norms.",
+      "rounding_omission": "Forgot to round the final float result to 4 decimal places."
+    }
+  },
+  {
+    "id": "trial-data-1",
+    "careerTrack": "Data",
+    "careerTitle": "Data Analytics",
+    "trialNumber": 1,
+    "type": "reasoning",
+    "title": "SQL Diagnostic: The Disappearing Customer Mystery",
+    "difficulty": "Beginner",
+    "baseElo": 1000,
+    "targetSkill": "SQL",
+    "scenario": "Your product team asked for a list of ALL registered users and their most recent purchase amount, including users who have NEVER bought anything. An analyst submitted this query:\n\nSELECT u.user_id, u.name, o.amount\nFROM users u\nLEFT JOIN orders o ON u.user_id = o.user_id\nWHERE o.status = 'completed';\n\nHowever, users who have never bought anything are missing from the final output!",
+    "question": "Why did the users without purchases disappear despite using a LEFT JOIN, and how do you fix it?",
+    "options": [
+      {
+        "id": "A",
+        "text": "The LEFT JOIN should be replaced with a RIGHT JOIN on users."
+      },
+      {
+        "id": "B",
+        "text": "The WHERE clause on `o.status` filtered out rows where `o.status IS NULL` (non-buyers); move `AND o.status = 'completed'` into the ON clause.",
+        "isCorrect": true
+      },
+      {
+        "id": "C",
+        "text": "SQL does not allow joining users with orders unless every user has placed at least one order."
+      },
+      {
+        "id": "D",
+        "text": "The query needs a `GROUP BY u.user_id` clause to restore the missing rows."
+      }
+    ],
+    "hints": [
+      "In a LEFT JOIN, non-matching rows from the right table are padded with NULL values in all right-table columns.",
+      "The WHERE clause evaluates AFTER the LEFT JOIN table has been constructed.",
+      "When evaluating `WHERE o.status = 'completed'`, any row where `o.status` is NULL evaluates to UNKNOWN/FALSE, eliminating all non-buyers! Putting the condition inside the `ON` clause preserves the unmatched left rows."
+    ],
+    "misconceptions": {
+      "A": "Join-direction-confusion: Thought reversing join direction solves predicate filtering on NULL values.",
+      "C": "Relational-misunderstanding: Incorrectly believed relational databases require records in both tables to perform joins.",
+      "D": "GroupBy-cureall: Believed GROUP BY magically regenerates rows filtered by a WHERE condition."
+    },
+    "explanation": "A classic SQL pitfall: in a LEFT JOIN, unmatched rows from the right table have NULL in all columns. Placing a WHERE condition on the right table (`WHERE o.status = 'completed'`) filters out all those NULL rows, effectively converting the LEFT JOIN into an INNER JOIN. Moving the filter into the `ON` clause (`LEFT JOIN orders o ON u.user_id = o.user_id AND o.status = 'completed'`) preserves all users."
+  },
+  {
+    "id": "trial-data-2",
+    "careerTrack": "Data",
+    "careerTitle": "Data Analytics",
+    "trialNumber": 2,
+    "type": "coding",
+    "title": "Data Pipeline: Impute Missing Metrics",
+    "difficulty": "Intermediate",
+    "baseElo": 1100,
+    "targetSkill": "Python",
+    "scenario": "Raw telemetry from customer analytics often has missing data gaps (None or negative outliers). Build a Python sanitizer to clean user duration logs.",
+    "instructions": "Implement `clean_durations(values, default_value)` taking a list of raw values (integers, floats, or None) and a default float replacement. Return a new list of floats where any None or negative values are replaced with `default_value`. Round all valid floats to 1 decimal place.",
+    "starterCode": "def clean_durations(values, default_value):\n    # Return cleaned list of floats\n    pass\n",
+    "testCases": [
+      {
+        "input": "[[12.45, None, -3.0, 45.21], 0.0]",
+        "expected": "[12.5, 0.0, 0.0, 45.2]",
+        "call": "clean_durations([12.45, None, -3.0, 45.21], 0.0)"
+      },
+      {
+        "input": "[[], 10.0]",
+        "expected": "[]",
+        "call": "clean_durations([], 10.0)"
+      },
+      {
+        "input": "[[None, None], 5.5]",
+        "expected": "[5.5, 5.5]",
+        "call": "clean_durations([None, None], 5.5)"
+      },
+      {
+        "input": "[[100.04, -0.5], 1.0]",
+        "expected": "[100.0, 1.0]",
+        "call": "clean_durations([100.04, -0.5], 1.0)"
+      }
+    ],
+    "hints": [
+      "Iterate over each item in the input list `values`.",
+      "Check if `v is None or v < 0`: if so, append `float(default_value)`.",
+      "Otherwise, append `round(float(v), 1)` to the output list."
+    ],
+    "mcqFallback": {
+      "question": "When handling missing data in a continuous numeric metric with extreme skewness and outliers, which statistical imputation is typically safer than the Mean?",
+      "options": [
+        { "id": "A", "text": "Replace with Maximum value." },
+        { "id": "B", "text": "Median imputation, because it is resistant to extreme outliers.", "isCorrect": true },
+        { "id": "C", "text": "Standard Deviation imputation." },
+        { "id": "D", "text": "Always drop 90% of the dataset." }
+      ]
+    },
+    "misconceptions": {
+      "negative_overlook": "Handled None values but forgot to replace negative values.",
+      "in_place_mutation": "Mutated the input list directly rather than returning a clean processed copy.",
+      "type_coercion": "Left integers as int instead of formatting to consistent float values."
+    }
+  },
+  {
+    "id": "trial-web-1",
+    "careerTrack": "Web",
+    "careerTitle": "Web Development",
+    "trialNumber": 1,
+    "type": "reasoning",
+    "title": "JavaScript Event Loop: Task Execution Order",
+    "difficulty": "Beginner",
+    "baseElo": 1000,
+    "targetSkill": "JavaScript",
+    "scenario": "A frontend engineer writes the following code to fetch analytics and update the UI:\n\nconsole.log('1: Start');\nsetTimeout(() => console.log('2: Timeout'), 0);\nPromise.resolve().then(() => console.log('3: Microtask'));\nconsole.log('4: End');\n\nWhat is the exact order of outputs logged to the browser developer console?",
+    "question": "Select the correct console output order:",
+    "options": [
+      {
+        "id": "A",
+        "text": "1: Start -> 2: Timeout -> 3: Microtask -> 4: End"
+      },
+      {
+        "id": "B",
+        "text": "1: Start -> 4: End -> 3: Microtask -> 2: Timeout",
+        "isCorrect": true
+      },
+      {
+        "id": "C",
+        "text": "1: Start -> 4: End -> 2: Timeout -> 3: Microtask"
+      },
+      {
+        "id": "D",
+        "text": "3: Microtask -> 1: Start -> 4: End -> 2: Timeout"
+      }
+    ],
+    "hints": [
+      "Synchronous JavaScript execution runs first on the Call Stack before any queued callbacks.",
+      "Microtasks (Promises, queueMicrotask) have higher priority than Macrotasks (setTimeout, setInterval).",
+      "The order is: Synchronous code ('1: Start', '4: End'), then Microtask queue ('3: Microtask'), and finally Macrotask queue ('2: Timeout')."
+    ],
+    "misconceptions": {
+      "A": "Linear-execution-fallacy: Assumed setTimeout(..., 0) runs immediately in-line without being deferred to the task queue.",
+      "C": "Macrotask-priority-confusion: Confused the priority of microtask queue vs macrotask/timer queue.",
+      "D": "Promise-hoisting-fallacy: Incorrectly believed Promise resolution jumps ahead of synchronous script execution."
+    },
+    "explanation": "JavaScript is single-threaded with an event loop. Synchronous code executes immediately to completion (`1: Start`, `4: End`). Then the microtask queue is drained before any macrotasks run, logging `3: Microtask`. Finally, the timer callback in the macrotask queue executes, logging `2: Timeout`."
+  },
+  {
+    "id": "trial-web-2",
+    "careerTrack": "Web",
+    "careerTitle": "Web Development",
+    "trialNumber": 2,
+    "type": "coding",
+    "title": "Backend Logic: URL Query Parser",
+    "difficulty": "Intermediate",
+    "baseElo": 1100,
+    "targetSkill": "JavaScript",
+    "scenario": "Web servers constantly parse query strings like `role=frontend&sort=desc&page=2` into structured dictionary objects for controller handlers.",
+    "instructions": "Implement `parse_query_params(query_string)` in Python. It takes a raw query string (with or without a leading '?') and returns a dictionary of key-value string pairs. If the string is empty or contains no valid pairs, return an empty dictionary `{}`. Ignore any malformed fragments without an '=' sign.",
+    "starterCode": "def parse_query_params(query_string):\n    # Return a dict of key-value pairs\n    pass\n",
+    "testCases": [
+      {
+        "input": "[\"role=frontend&sort=desc&page=2\"]",
+        "expected": "{\"page\": \"2\", \"role\": \"frontend\", \"sort\": \"desc\"}",
+        "call": "parse_query_params(\"role=frontend&sort=desc&page=2\")"
+      },
+      {
+        "input": "[\"?search=python&filter=all\"]",
+        "expected": "{\"filter\": \"all\", \"search\": \"python\"}",
+        "call": "parse_query_params(\"?search=python&filter=all\")"
+      },
+      {
+        "input": "[\"\"]",
+        "expected": "{}",
+        "call": "parse_query_params(\"\")"
+      },
+      {
+        "input": "[\"invalidfragment&key=value\"]",
+        "expected": "{\"key\": \"value\"}",
+        "call": "parse_query_params(\"invalidfragment&key=value\")"
+      }
+    ],
+    "hints": [
+      "Strip any leading '?' using `query_string.lstrip('?')`.",
+      "Split the string by '&' to get individual pairs.",
+      "For each segment, check if '=' is present, split once with `segment.split('=', 1)`, and store `dict[k] = v`."
+    ],
+    "mcqFallback": {
+      "question": "Which HTTP method should be used when an API endpoint creates a brand new resource on the server and returns a 201 Created status?",
+      "options": [
+        { "id": "A", "text": "GET" },
+        { "id": "B", "text": "POST", "isCorrect": true },
+        { "id": "C", "text": "PATCH" },
+        { "id": "D", "text": "HEAD" }
+      ]
+    },
+    "misconceptions": {
+      "leading_question_mark": "Failed to strip leading '?', leaving the first key prefixed with '?'.",
+      "multiple_equals": "Split on all '=' rather than splitting only on the first '='.",
+      "malformed_crash": "Crashed with ValueError when encountering fragments without '='."
+    }
+  }
+]

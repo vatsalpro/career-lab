@@ -1,0 +1,117 @@
+{
+  "users": [
+    {
+      "id": "demo_student_01",
+      "name": "Arjun Mehta",
+      "email": "demo@careerlab.local",
+      "password": "$2a$10$s/yAIS1g/lVfNx0HDCjV6eEObcccVraxGKQvS2xGxaVm6dA98JL9y",
+      "userRole": "Student",
+      "education": {
+        "degree": "B.Tech",
+        "branch": "Computer Science & Engineering",
+        "year": "2nd Year",
+        "college": "Demo University of Technology"
+      },
+      "createdAt": "2026-11-29T09:43:51.264Z"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "profile_demo_01",
+      "userId": "demo_student_01",
+      "name": "Arjun Mehta",
+      "year": "2nd Year",
+      "degree": "B.Tech CS",
+      "interests": [
+        "AI & Machine Learning",
+        "Problem Solving",
+        "Web Development"
+      ],
+      "selfReportedSkills": [
+        {
+          "name": "Python",
+          "level": "Intermediate",
+          "confidence": 0.6
+        },
+        {
+          "name": "Basic Mathematics",
+          "level": "Intermediate",
+          "confidence": 0.7
+        },
+        {
+          "name": "Problem Solving",
+          "level": "Beginner",
+          "confidence": 0.5
+        }
+      ],
+      "careerGoal": "Not sure (Exploring options via Career Trials)",
+      "hoursPerWeek": 12,
+      "targetWeeks": 8,
+      "createdAt": "2026-11-29T09:43:51.265Z"
+    }
+  ],
+  "trialAttempts": [],
+  "skillModels": [
+    {
+      "userId": "demo_student_01",
+      "skills": [
+        {
+          "skillName": "Python",
+          "mastery": 60,
+          "confidence": 0.2,
+          "evidenceCount": 1,
+          "evidence": [
+            {
+              "type": "self_report",
+              "score": 60,
+              "confidenceBonus": 0.2,
+              "detail": "Self-reported Intermediate proficiency",
+              "timestamp": "2026-11-29T09:43:51.265Z"
+            }
+          ],
+          "isTrialVerified": false
+        },
+        {
+          "skillName": "Statistical Analysis",
+          "mastery": 60,
+          "confidence": 0.2,
+          "evidenceCount": 1,
+          "evidence": [
+            {
+              "type": "self_report",
+              "score": 60,
+              "confidenceBonus": 0.2,
+              "detail": "Self-reported Intermediate proficiency",
+              "timestamp": "2026-11-29T09:43:51.265Z"
+            }
+          ],
+          "isTrialVerified": false
+        },
+        {
+          "skillName": "Problem Solving",
+          "mastery": 40,
+          "confidence": 0.2,
+          "evidenceCount": 1,
+          "evidence": [
+            {
+              "type": "self_report",
+              "score": 40,
+              "confidenceBonus": 0.2,
+              "detail": "Self-reported Beginner proficiency",
+              "timestamp": "2026-11-29T09:43:51.265Z"
+            }
+          ],
+          "isTrialVerified": false
+        }
+      ],
+      "updatedAt": "2026-11-29T12:14:04.499Z",
+      "id": "id_1795954444499_n323m",
+      "createdAt": "2026-11-29T12:14:04.499Z"
+    }
+  ],
+  "fitMaps": [],
+  "analyses": [],
+  "roadmaps": [],
+  "progress": [],
+  "llmCache": []
+}

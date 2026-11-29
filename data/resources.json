@@ -1,0 +1,114 @@
+{
+  "Python": {
+    "title": "Python 3 Official Tutorial & Practical Foundations",
+    "docsUrl": "https://docs.python.org/3/tutorial/",
+    "courseUrl": "https://www.freecodecamp.org/news/python-for-beginners-handbook/",
+    "estimatedHours": 30,
+    "provider": "Python Software Foundation & freeCodeCamp"
+  },
+  "JavaScript": {
+    "title": "Modern ES6+ JavaScript Guide & Foundations",
+    "docsUrl": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+    "courseUrl": "https://www.freecodecamp.org/news/full-javascript-course-for-beginners/",
+    "estimatedHours": 35,
+    "provider": "MDN Web Docs & freeCodeCamp"
+  },
+  "React": {
+    "title": "React Interactive Documentation & Modern Hooks",
+    "docsUrl": "https://react.dev/learn",
+    "courseUrl": "https://www.freecodecamp.org/news/learn-react-by-building-projects/",
+    "estimatedHours": 35,
+    "provider": "React Team & freeCodeCamp"
+  },
+  "HTML & CSS": {
+    "title": "Semantic HTML5, Responsive CSS Grid & Flexbox",
+    "docsUrl": "https://developer.mozilla.org/en-US/docs/Learn/HTML",
+    "courseUrl": "https://www.freecodecamp.org/news/learn-html-and-css-from-scratch/",
+    "estimatedHours": 20,
+    "provider": "MDN Web Docs"
+  },
+  "Node.js & Express": {
+    "title": "Node.js Server Architecture & Express.js REST APIs",
+    "docsUrl": "https://nodejs.org/en/docs",
+    "courseUrl": "https://developer.mozilla.org/en-US/docs/Learn/Server-side/Express_Nodejs",
+    "estimatedHours": 35,
+    "provider": "Node.js Foundation & MDN"
+  },
+  "SQL": {
+    "title": "Relational Databases, Joins, Aggregation & Queries",
+    "docsUrl": "https://www.postgresql.org/docs/",
+    "courseUrl": "https://www.freecodecamp.org/news/learn-sql-in-10-minutes/",
+    "estimatedHours": 25,
+    "provider": "PostgreSQL & freeCodeCamp"
+  },
+  "NumPy & Pandas": {
+    "title": "Data Manipulation, Wrangling, Series and DataFrames",
+    "docsUrl": "https://pandas.pydata.org/docs/user_guide/",
+    "courseUrl": "https://www.freecodecamp.org/news/how-to-analyze-data-with-python-pandas/",
+    "estimatedHours": 25,
+    "provider": "Pandas Development Team & freeCodeCamp"
+  },
+  "Machine Learning": {
+    "title": "Scikit-Learn Machine Learning Guide & Pipelines",
+    "docsUrl": "https://scikit-learn.org/stable/user_guide.html",
+    "courseUrl": "https://www.freecodecamp.org/news/machine-learning-course-with-python/",
+    "estimatedHours": 40,
+    "provider": "Scikit-Learn & freeCodeCamp"
+  },
+  "Model Evaluation": {
+    "title": "Metrics, Cross-Validation, ROC-AUC & Confusion Matrix",
+    "docsUrl": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+    "courseUrl": "https://scikit-learn.org/stable/tutorial/statistical_inference/model_selection.html",
+    "estimatedHours": 20,
+    "provider": "Scikit-Learn Community"
+  },
+  "LLM Integration": {
+    "title": "LLM API Quickstart, Function Calling & App Development",
+    "docsUrl": "https://platform.openai.com/docs/quickstart",
+    "courseUrl": "https://ai.google.dev/gemini-api/docs/quickstart",
+    "estimatedHours": 25,
+    "provider": "Google DeepMind & OpenAI"
+  },
+  "Prompt Engineering": {
+    "title": "Prompt Engineering Guide, Few-shot & Chain-of-Thought",
+    "docsUrl": "https://www.promptingguide.ai/",
+    "courseUrl": "https://www.promptingguide.ai/techniques/cot",
+    "estimatedHours": 15,
+    "provider": "DAIR.AI Open Research"
+  },
+  "Data Visualization": {
+    "title": "Data Storytelling with Matplotlib, Seaborn & Charts",
+    "docsUrl": "https://matplotlib.org/stable/users/explain/quick_start.html",
+    "courseUrl": "https://seaborn.pydata.org/tutorial.html",
+    "estimatedHours": 20,
+    "provider": "Matplotlib Organization"
+  },
+  "Statistical Analysis": {
+    "title": "Probability, Distributions, Hypothesis Testing & Scipy",
+    "docsUrl": "https://docs.scipy.org/doc/scipy/tutorial/stats.html",
+    "courseUrl": "https://www.freecodecamp.org/news/statistics-for-data-science/",
+    "estimatedHours": 25,
+    "provider": "SciPy Org & freeCodeCamp"
+  },
+  "Git": {
+    "title": "Git Distributed Version Control & GitHub Collaborations",
+    "docsUrl": "https://git-scm.com/doc",
+    "courseUrl": "https://www.freecodecamp.org/news/git-and-github-for-beginners/",
+    "estimatedHours": 15,
+    "provider": "Git SCM & freeCodeCamp"
+  },
+  "RESTful APIs": {
+    "title": "RESTful API Architectural Constraints & HTTP Protocols",
+    "docsUrl": "https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Client-side_web_APIs/Introduction",
+    "courseUrl": "https://restfulapi.net/",
+    "estimatedHours": 15,
+    "provider": "MDN Web Docs"
+  },
+  "Docker": {
+    "title": "Docker Containers, Images, Volumes and Docker Compose",
+    "docsUrl": "https://docs.docker.com/get-started/",
+    "courseUrl": "https://www.freecodecamp.org/news/the-docker-handbook/",
+    "estimatedHours": 20,
+    "provider": "Docker Inc & freeCodeCamp"
+  }
+}
