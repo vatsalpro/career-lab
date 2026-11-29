@@ -1,10 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { Sparkles, Trophy, ArrowRight, RefreshCw, AlertCircle, Compass, CheckCircle, BarChart3, Loader2, Play } from 'lucide-react';
+import { Trophy, ArrowRight, RefreshCw, AlertCircle, BarChart3, Loader2, Play } from 'lucide-react';
 import FitFactorBars from '../components/FitFactorBars';
 import { api } from '../lib/api';
 
-export default function FitRevealPage({ onProceedToGap, onRetakeTrials }) {
+const TRACK_TITLES = {
+  Web: 'Web Development',
+  Data: 'Data Analytics & Science',
+  'AI/ML': 'AI & Machine Learning'
+};
+
+export default function FitRevealPage({ onProceedToGap, onTryTrack }) {
   const [fitMap, setFitMap] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -18,14 +24,16 @@ export default function FitRevealPage({ onProceedToGap, onRetakeTrials }) {
       const res = await api.getFitMap();
       if (res.success && res.fitMap) {
         setFitMap(res.fitMap);
-        try {
-          confetti({
-            particleCount: 90,
-            spread: 75,
-            origin: { y: 0.6 }
-          });
-        } catch (e) {
-          // ignore if canvas not supported
+        if (res.fitMap.totalAttemptsCount > 0) {
+          try {
+            confetti({
+              particleCount: 80,
+              spread: 70,
+              origin: { y: 0.6 }
+            });
+          } catch (e) {
+            // ignore
+          }
         }
       }
     } catch (e) {
@@ -37,125 +45,174 @@ export default function FitRevealPage({ onProceedToGap, onRetakeTrials }) {
 
   if (loading) {
     return (
-      <div className="min-h-96 flex flex-col items-center justify-center gap-3">
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
         <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-        <p className="text-xs text-slate-500 font-medium">Synthesizing trial telemetry into Fit Map...</p>
+        <p className="text-sm text-slate-600 font-medium">Synthesizing trial telemetry into your Fit Map...</p>
       </div>
     );
   }
 
-  const topTrack = fitMap?.topTrack || 'AI/ML';
-  const topScore = fitMap?.topFitScore || 85;
+  const topTrack = fitMap?.topTrack || 'Web';
+  const topScore = fitMap?.topFitScore || 0;
+  const hasAttempts = (fitMap?.totalAttemptsCount || 0) > 0;
+  const recommendedRoleId = fitMap?.recommendedRoleId || 'frontend-developer';
 
   return (
-    <div className="max-w-5xl mx-auto py-8 sm:py-10 px-4 animate-in fade-in duration-500 space-y-8">
-      {/* Celebration Header */}
-      <div className="text-center space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
-          <Trophy className="w-3.5 h-3.5 text-emerald-600" />
-          <span>Diagnostic Synthesis Complete</span>
-        </div>
-        <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">
-          Your Career Fit Reveal
-        </h1>
-        <p className="text-sm text-slate-600 max-w-xl mx-auto font-normal">
-          Calculated from your live trial telemetry: diagnostic accuracy (40%), speed (20%), hint independence (20%), and intrinsic enjoyment (20%).
-        </p>
-      </div>
-
-      {/* Hero Top Match Badge */}
-      <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-blue-500/20 flex flex-col sm:flex-row items-center justify-between gap-6">
-        <div className="space-y-2 text-center sm:text-left">
-          <span className="text-xs uppercase font-bold tracking-wider text-blue-200 bg-white/10 px-2.5 py-0.5 rounded-full border border-white/20 inline-block">
-            Highest Validated Affinity
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-in fade-in duration-500 space-y-8">
+      {/* Page Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+            Step 3 of 7 • Multi-Factor Career Fit Map
           </span>
-          <h2 className="text-2xl sm:text-4xl font-black tracking-tight flex items-center justify-center sm:justify-start gap-2">
-            <span>{topTrack}</span>
-            <span className="text-sm font-bold bg-white text-blue-700 px-3 py-1 rounded-full shadow-xs">
-              {topScore}% Match
-            </span>
-          </h2>
-          <p className="text-xs sm:text-[13px] text-blue-50 max-w-xl leading-relaxed">
-            {fitMap?.explanation?.summary ||
-             `Your strong diagnostic accuracy in model diagnostics and natural affinity for algorithmic problem solving indicate a standout fit for ${topTrack}.`}
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-1">
+            Your Evidence-Based Career Fit
+          </h1>
+          <p className="text-sm sm:text-base text-slate-600 mt-1">
+            Computed deterministically from Accuracy (40%), Speed (20%), Hint Independence (20%), and Intrinsic Enjoyment (20%).
           </p>
         </div>
 
         <button
-          onClick={onProceedToGap}
-          className="shrink-0 flex items-center gap-2 bg-white text-blue-700 hover:bg-blue-50 font-black text-xs sm:text-sm px-6 py-3.5 rounded-2xl shadow-lg transition-transform hover:scale-105 active:scale-95"
+          onClick={() => onTryTrack(topTrack)}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold shadow-2xs shrink-0"
         >
-          <span>Analyze Skill Gaps</span>
-          <ArrowRight className="w-4 h-4" />
+          <RefreshCw className="w-4 h-4 text-blue-600" />
+          <span>Retake or Add Trials</span>
         </button>
       </div>
 
-      {/* Early Signal Transparency Banner */}
-      <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3 text-xs text-amber-950">
-        <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <strong className="font-bold">Methodological Transparency (Early Signal): </strong>
-          <span className="leading-relaxed">
-            {fitMap?.disclaimer ||
-             'This score reflects early technical diagnostic signals across 6 mini-tasks. It does not replace full multi-year project mastery. Retake trials anytime or complete portfolio milestones to continuously refine your calibration.'}
-          </span>
+      {/* Hero Recommendation Banner */}
+      <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 rounded-2xl p-6 sm:p-8 text-white shadow-lg shadow-blue-600/15 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div className="space-y-2.5 max-w-2xl">
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full border border-white/25">
+            <Trophy className="w-3.5 h-3.5" />
+            <span>{hasAttempts ? 'Highest Validated Affinity' : 'Selected Focus Track'}</span>
+          </div>
+          <h2 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight flex flex-wrap items-center gap-3">
+            <span>{TRACK_TITLES[topTrack] || topTrack}</span>
+            {hasAttempts && (
+              <span className="text-sm font-bold bg-white text-blue-700 px-3.5 py-1 rounded-full">
+                {topScore}% Fit Score
+              </span>
+            )}
+          </h2>
+          <p className="text-sm sm:text-base text-blue-50 leading-relaxed">
+            {fitMap?.explanation?.summary}
+          </p>
+          {fitMap?.explanation?.keyAdvice && (
+            <p className="text-xs sm:text-sm text-blue-100/90 pt-1">
+              <strong>Next Step Advice:</strong> {fitMap.explanation.keyAdvice}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 w-full sm:w-auto">
+          {hasAttempts ? (
+            <button
+              onClick={() => onProceedToGap(recommendedRoleId, topTrack)}
+              className="inline-flex items-center justify-center gap-2 bg-white text-blue-700 hover:bg-blue-50 font-extrabold text-sm px-6 py-3.5 rounded-xl shadow-md transition-transform hover:-translate-y-0.5"
+            >
+              <span>Analyze {TRACK_TITLES[topTrack] || topTrack} Gaps</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              onClick={() => onTryTrack(topTrack)}
+              className="inline-flex items-center justify-center gap-2 bg-white text-blue-700 hover:bg-blue-50 font-extrabold text-sm px-6 py-3.5 rounded-xl shadow-md"
+            >
+              <Play className="w-4 h-4 fill-blue-700" />
+              <span>Take {TRACK_TITLES[topTrack]} Trials Now</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Multi-Track Factor Breakdown */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-blue-600" />
-            <span>Multi-Track Factor Scores</span>
-          </h3>
-          <button
-            onClick={onRetakeTrials}
-            className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-blue-600 font-semibold"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Retake Trials</span>
-          </button>
+      {/* Early Signal Transparency Notice */}
+      <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-4 flex items-start gap-3 text-xs sm:text-sm text-amber-950">
+        <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div>
+          <strong className="font-bold">Early Signal Calibration: </strong>
+          <span>{fitMap?.disclaimer}</span>
         </div>
+      </div>
+
+      {/* 3 Career Track Breakdown Cards */}
+      <div className="space-y-4">
+        <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <BarChart3 className="w-5 h-5 text-blue-600" />
+          <span>Track-by-Track Telemetry Comparison</span>
+        </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {fitMap?.trackResults?.map(tr => (
-            <div
-              key={tr.track}
-              className={`bg-white rounded-3xl p-6 border shadow-xs space-y-4 transition-all ${
-                tr.track === topTrack
-                  ? 'border-blue-500 ring-2 ring-blue-500/20 shadow-sm'
-                  : 'border-slate-200'
-              }`}
-            >
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div>
-                  <h4 className="font-bold text-sm text-slate-900">{tr.track}</h4>
-                  <span className="text-[10px] text-slate-500 font-medium">
-                    {tr.track === topTrack ? '★ Top Recommended' : 'Alternative Domain'}
-                  </span>
+          {fitMap?.trackResults?.map(tr => {
+            const isTop = tr.track === topTrack && tr.hasCompletedTrials;
+            return (
+              <div
+                key={tr.track}
+                className={`bg-white rounded-2xl p-6 border flex flex-col justify-between space-y-6 transition-all ${
+                  isTop
+                    ? 'border-blue-600 ring-2 ring-blue-500/15 shadow-sm'
+                    : 'border-slate-200/90 shadow-2xs'
+                }`}
+              >
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between border-b border-slate-100 pb-3.5">
+                    <div>
+                      <h4 className="font-bold text-base text-slate-900">
+                        {TRACK_TITLES[tr.track] || tr.track}
+                      </h4>
+                      <span className="text-xs text-slate-500 font-medium">
+                        {tr.hasCompletedTrials
+                          ? `${tr.trialsCount} trial${tr.trialsCount > 1 ? 's' : ''} completed`
+                          : 'Not attempted yet'}
+                      </span>
+                    </div>
+                    {tr.hasCompletedTrials ? (
+                      <div className="text-2xl font-extrabold text-blue-600">
+                        {tr.compositeFitScore}%
+                      </div>
+                    ) : (
+                      <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">
+                        Untested
+                      </span>
+                    )}
+                  </div>
+
+                  {tr.hasCompletedTrials ? (
+                    <FitFactorBars factors={tr.factorBreakdown} />
+                  ) : (
+                    <div className="bg-slate-50 rounded-xl p-4 border border-dashed border-slate-200 text-xs text-slate-600 space-y-2">
+                      <p className="leading-relaxed">
+                        You haven’t taken the 2 hands-on <strong>{TRACK_TITLES[tr.track]}</strong> mini-trials yet. Take them anytime to compare your fit side-by-side!
+                      </p>
+                    </div>
+                  )}
                 </div>
-                <div className="text-xl font-black text-blue-600">
-                  {tr.compositeFitScore}%
+
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                  {tr.hasCompletedTrials ? (
+                    <button
+                      onClick={() => onProceedToGap(tr.recommendedRoleId, tr.track)}
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white text-xs sm:text-sm font-bold transition-colors"
+                    >
+                      <span>Analyze {tr.track} Skill Gaps</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => onTryTrack(tr.track)}
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-colors"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      <span>Try 2 {tr.track} Trials</span>
+                    </button>
+                  )}
                 </div>
               </div>
-
-              {/* Factor Breakdown Bars */}
-              <FitFactorBars factors={tr.factorBreakdown} />
-            </div>
-          ))}
+            );
+          })}
         </div>
-      </div>
-
-      {/* Primary Action Button */}
-      <div className="flex justify-end pt-4">
-        <button
-          onClick={onProceedToGap}
-          className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm px-6 py-3 rounded-2xl shadow-lg shadow-blue-500/25 transition-all hover:scale-[1.01]"
-        >
-          <span>Proceed to Skill Gap Analysis</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
       </div>
     </div>
   );

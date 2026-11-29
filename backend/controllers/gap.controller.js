@@ -2,12 +2,24 @@ const { analyzeSkillGapWithModel } = require('../services/gapEngine.service');
 const { simulateWhatIf } = require('../services/whatIfSimulator.service');
 const { db } = require('../config/db');
 
+function resolveDefaultRoleForUser(userId) {
+  const fitMap = db.findOne('fitMaps', { userId });
+  if (fitMap && fitMap.recommendedRoleId) {
+    return fitMap.recommendedRoleId;
+  }
+  const profile = db.findOne('profiles', { userId });
+  if (profile && profile.targetRoleId) {
+    return profile.targetRoleId;
+  }
+  return 'frontend-developer';
+}
+
 exports.analyzeGap = (req, res) => {
   try {
     const userId = req.user ? req.user.userId : 'demo_student_01';
-    const { roleId, targetRole } = req.body;
+    const { roleId, targetRole } = req.body || {};
 
-    const target = roleId || targetRole || 'ai-ml-engineer';
+    const target = roleId || targetRole || resolveDefaultRoleForUser(userId);
     const gapResult = analyzeSkillGapWithModel(userId, target);
 
     const record = {
@@ -39,8 +51,8 @@ exports.getLatestAnalysis = (req, res) => {
     const latest = analyses.length > 0 ? analyses[analyses.length - 1] : null;
 
     if (!latest) {
-      // Auto-compute baseline for default role
-      const baseline = analyzeSkillGapWithModel(userId, 'ai-ml-engineer');
+      const defaultRole = resolveDefaultRoleForUser(userId);
+      const baseline = analyzeSkillGapWithModel(userId, defaultRole);
       return res.json({
         success: true,
         analysis: baseline
@@ -59,11 +71,11 @@ exports.getLatestAnalysis = (req, res) => {
 exports.runSimulation = async (req, res) => {
   try {
     const userId = req.user ? req.user.userId : 'demo_student_01';
-    const { targetRoleId, hypotheticalSkills, simulatedHoursPerWeek } = req.body;
+    const { targetRoleId, hypotheticalSkills, simulatedHoursPerWeek } = req.body || {};
 
     const simulation = await simulateWhatIf({
       userId,
-      targetRoleId: targetRoleId || 'ai-ml-engineer',
+      targetRoleId: targetRoleId || resolveDefaultRoleForUser(userId),
       hypotheticalSkills: hypotheticalSkills || [],
       simulatedHoursPerWeek: simulatedHoursPerWeek || 12
     });

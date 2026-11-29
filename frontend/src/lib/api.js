@@ -23,6 +23,20 @@ export function setCurrentUser(user) {
   else localStorage.removeItem('careerlab_user');
 }
 
+export function getSavedProfile() {
+  try {
+    const raw = localStorage.getItem('careerlab_profile');
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+export function setSavedProfile(profile) {
+  if (profile) localStorage.setItem('careerlab_profile', JSON.stringify(profile));
+  else localStorage.removeItem('careerlab_profile');
+}
+
 export async function apiRequest(endpoint, options = {}) {
   const token = getToken();
   const headers = {
@@ -46,18 +60,28 @@ export async function apiRequest(endpoint, options = {}) {
 }
 
 export const api = {
-  // Auth
+  // Auth & Profile
   demoLogin: () => apiRequest('/auth/demo-login', { method: 'POST' }),
   getMe: () => apiRequest('/auth/me'),
+  saveProfile: (payload) => apiRequest('/profile/save', { method: 'POST', body: JSON.stringify(payload) }),
+  getProfile: () => apiRequest('/profile/me'),
+  getProjects: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return apiRequest(`/profile/projects${qs ? `?${qs}` : ''}`);
+  },
 
   // Roles
   getRoles: () => apiRequest('/jd/roles'),
   getRoleById: (id) => apiRequest(`/jd/roles/${id}`),
 
   // Trials
-  getTrials: () => apiRequest('/trials'),
+  getTrials: (preferredTrack) => {
+    const qs = preferredTrack ? `?preferredTrack=${encodeURIComponent(preferredTrack)}` : '';
+    return apiRequest(`/trials${qs}`);
+  },
   getTrialById: (id) => apiRequest(`/trials/${id}`),
   submitTrial: (payload) => apiRequest('/trials/submit', { method: 'POST', body: JSON.stringify(payload) }),
+  resetTrials: () => apiRequest('/trials/reset', { method: 'POST' }),
   getFitMap: () => apiRequest('/trials/fit-map'),
   getAttempts: () => apiRequest('/trials/attempts'),
 

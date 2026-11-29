@@ -6,6 +6,7 @@ const path = require('path');
 const fs = require('fs');
 
 const authRoutes = require('./routes/auth.routes');
+const profileRoutes = require('./routes/profile.routes');
 const jdRoutes = require('./routes/jd.routes');
 const trialsRoutes = require('./routes/trials.routes');
 const gapRoutes = require('./routes/gap.routes');
@@ -30,13 +31,14 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'online',
     platform: 'CareerLab - Try Before You Choose',
-    version: '1.0.0',
+    version: '1.1.0',
     timestamp: new Date().toISOString()
   });
 });
 
 // API Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/profile', profileRoutes);
 app.use('/api/jd', jdRoutes);
 app.use('/api/trials', trialsRoutes);
 app.use('/api/gap', gapRoutes);

@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const { db } = require('../config/db');
 const { JWT_SECRET } = require('../middleware/auth.middleware');
+const { computeStudentSkillModel } = require('../services/skillModel.service');
 
 exports.register = async (req, res) => {
   try {
@@ -111,6 +112,8 @@ exports.getMe = (req, res) => {
       return res.status(404).json({ success: false, message: 'User profile not found.' });
     }
 
+    const profile = db.findOne('profiles', { userId: user.id });
+
     return res.json({
       success: true,
       user: {
@@ -119,7 +122,8 @@ exports.getMe = (req, res) => {
         email: user.email,
         role: user.userRole,
         createdAt: user.createdAt
-      }
+      },
+      profile
     });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Error retrieving user.' });
@@ -129,13 +133,13 @@ exports.getMe = (req, res) => {
 // Demo student 1-click login for evaluation and hackathon grading
 exports.demoLogin = (req, res) => {
   try {
-    let demoUser = db.findOne('users', { email: 'demo@careerlab.local' });
+    let demoUser = db.findOne('users', { id: 'demo_student_01' }) || db.findOne('users', { email: 'demo@careerlab.local' });
     if (!demoUser) {
       demoUser = db.insert('users', {
         id: 'demo_student_01',
         name: 'Arjun Mehta',
         email: 'demo@careerlab.local',
-        userRole: 'Student',
+        userRole: 'B.Tech CS • 2nd Year',
         education: {
           degree: 'B.Tech',
           branch: 'Computer Science',
@@ -144,6 +148,27 @@ exports.demoLogin = (req, res) => {
         }
       });
     }
+
+    const demoProfile = db.upsert('profiles', { userId: demoUser.id }, {
+      userId: demoUser.id,
+      name: 'Arjun Mehta',
+      degree: 'B.Tech CS',
+      year: '2nd Year',
+      branch: 'Computer Science',
+      interests: ['AI & Machine Learning', 'Problem Solving'],
+      selfReportedSkills: [
+        { name: 'Python', level: 'Intermediate', confidence: 0.6 },
+        { name: 'Basic Mathematics', level: 'Intermediate', confidence: 0.7 }
+      ],
+      preferredTrack: 'Explore',
+      firstTrackOrder: 'AI/ML',
+      targetRoleId: 'ai-ml-engineer',
+      careerGoal: 'Not sure',
+      hoursPerWeek: 12,
+      targetWeeks: 8
+    });
+
+    computeStudentSkillModel(demoUser.id);
 
     const token = jwt.sign(
       { userId: demoUser.id, email: demoUser.email, name: demoUser.name },
@@ -159,8 +184,9 @@ exports.demoLogin = (req, res) => {
         id: demoUser.id,
         name: demoUser.name,
         email: demoUser.email,
-        role: demoUser.userRole
-      }
+        role: 'B.Tech CS • 2nd Year'
+      },
+      profile: demoProfile
     });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Demo login error.' });

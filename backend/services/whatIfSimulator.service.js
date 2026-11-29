@@ -1,4 +1,4 @@
-const { analyzeSkillGapWithModel } = require('./gapEngine.service');
+const { analyzeSkillGapWithModel } = require('../services/gapEngine.service');
 const { getStudentSkillModel } = require('./skillModel.service');
 const { generateJson } = require('../llm/llmClient');
 const { normalizeSkill, areSkillsEquivalent } = require('./skillNormalizer.service');
@@ -13,22 +13,19 @@ async function simulateWhatIf({
   hypotheticalSkills = [],
   simulatedHoursPerWeek = 12
 }) {
-  // 1. Compute baseline gap analysis
   const baseline = analyzeSkillGapWithModel(userId, targetRoleId);
 
-  // 2. Synthesize simulated student skills with hypothetical acquisitions
   const currentSkills = getStudentSkillModel(userId);
-  const hypotheticalClean = hypotheticalSkills.map(s => normalizeSkill(s));
+  const hypotheticalClean = hypotheticalSkills.map(s => normalizeSkill(s)).filter(Boolean);
 
-  // Clone and augment with simulated mastery
   const simulatedSkillsMap = new Map();
   currentSkills.forEach(s => simulatedSkillsMap.set(normalizeSkill(s.skillName).toLowerCase(), s.mastery));
 
   hypotheticalClean.forEach(hypSkill => {
-    simulatedSkillsMap.set(hypSkill.toLowerCase(), 85); // Simulated mastery
+    const existing = simulatedSkillsMap.get(hypSkill.toLowerCase()) || 0;
+    simulatedSkillsMap.set(hypSkill.toLowerCase(), Math.max(existing, 85));
   });
 
-  // 3. Re-score against role
   let simulatedPoints = 0;
   let totalPoints = 0;
   const newlySatisfied = [];
@@ -40,8 +37,7 @@ async function simulateWhatIf({
     const currentScore = simulatedSkillsMap.get(skill.name.toLowerCase()) || 0;
     simulatedPoints += w * (currentScore / 100);
 
-    // If this skill was previously missing/weak and is now satisfied
-    if (hypotheticalClean.some(h => areSkillsEquivalent(h, skill.name))) {
+    if (skill.status !== 'matched' && hypotheticalClean.some(h => areSkillsEquivalent(h, skill.name))) {
       newlySatisfied.push({
         name: skill.name,
         category: skill.category,
@@ -54,27 +50,38 @@ async function simulateWhatIf({
   const simulatedReadinessScore = Math.round((simulatedPoints / (totalPoints || 1)) * 100);
   const scoreDelta = Math.max(0, simulatedReadinessScore - baseline.readinessScore);
 
-  // 4. Calculate timeline shift
   const remainingMissingHours = allRoleSkills
     .filter(s => !hypotheticalClean.some(h => areSkillsEquivalent(h, s.name)) && s.status !== 'matched')
     .reduce((acc, s) => acc + (s.hoursToLearn || 25), 0);
 
-  const hpw = Number(simulatedHoursPerWeek) || 12;
-  const simulatedWeeks = Math.max(1, Math.ceil(remainingMissingHours / hpw));
+  const hpw = Math.max(2, Number(simulatedHoursPerWeek) || 12);
+  const simulatedWeeks = remainingMissingHours === 0 ? 1 : Math.max(1, Math.ceil(remainingMissingHours / hpw));
 
-  // 5. LLM Explanation (code computes numbers; LLM explains strategic value)
+  const dynamicFallback = {
+    simulationSummary: hypotheticalClean.length > 0
+      ? `Simulating mastery in ${hypotheticalClean.join(', ')} shifts your ${baseline.roleTitle} readiness from ${baseline.readinessScore}% to ${simulatedReadinessScore}% (+${scoreDelta}%).`
+      : `Toggle one or more competencies above to preview how they improve your ${baseline.roleTitle} readiness.`,
+    projectedReadinessBoost: `+${scoreDelta}%`,
+    unlockedRoles: [baseline.roleTitle],
+    strategicAdvantage: newlySatisfied.length > 0
+      ? `Directly closes ${newlySatisfied.length} core requirement${newlySatisfied.length > 1 ? 's' : ''} (${newlySatisfied.map(n => n.name).join(', ')}) for ${baseline.roleTitle}, leaving ~${simulatedWeeks} week${simulatedWeeks > 1 ? 's' : ''} at ${hpw} hrs/week for remaining gaps.`
+      : hypotheticalClean.length > 0
+      ? `${hypotheticalClean.join(', ')} strengthens your bonus portfolio profile for ${baseline.careerTrack}, while core ${baseline.roleTitle} gaps still require ~${simulatedWeeks} weeks at ${hpw} hrs/week.`
+      : `At ${hpw} hrs/week, closing your current ${baseline.roleTitle} skill gaps takes approximately ${simulatedWeeks} weeks.`
+  };
+
   const prompt = `Student performed a What-If Career Readiness Simulation:
 Target Role: ${baseline.roleTitle} (${baseline.careerTrack})
 Baseline Readiness Score: ${baseline.readinessScore}%
 Simulated Readiness Score: ${simulatedReadinessScore}% (+${scoreDelta}%)
-Skills Added in Simulation: ${hypotheticalClean.join(', ')}
+Skills Added in Simulation: ${hypotheticalClean.join(', ') || 'None'}
 Newly Satisfied Core Skills: ${newlySatisfied.map(s => s.name).join(', ') || 'None'}
 Projected Weeks to Job Readiness at ${hpw} hrs/week: ${simulatedWeeks} Weeks
 
-Explain the strategic impact of acquiring these skills in JSON matching schema:
+Explain the strategic impact in JSON:
 {
   "simulationSummary": "string",
-  "projectedReadinessBoost": "string",
+  "projectedReadinessBoost": "+${scoreDelta}%",
   "unlockedRoles": [ "string" ],
   "strategicAdvantage": "string"
 }`;
@@ -82,7 +89,8 @@ Explain the strategic impact of acquiring these skills in JSON matching schema:
   const explanation = await generateJson({
     task: 'simulation_explanation',
     prompt,
-    systemPrompt: 'You are a career readiness advisor. Explain what-if impact concisely in JSON.'
+    systemPrompt: 'You are a career readiness advisor. Explain what-if impact concisely in JSON.',
+    fallbackData: dynamicFallback
   });
 
   return {
@@ -94,7 +102,7 @@ Explain the strategic impact of acquiring these skills in JSON matching schema:
     scoreDelta,
     hypotheticalSkills: hypotheticalClean,
     newlySatisfiedSkills: newlySatisfied,
-    projectedWeeksReady: `${simulatedWeeks} Weeks`,
+    projectedWeeksReady: `${simulatedWeeks} Week${simulatedWeeks > 1 ? 's' : ''}`,
     explanation
   };
 }

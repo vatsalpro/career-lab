@@ -1,52 +1,49 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Map,
   CheckCircle2,
   Circle,
   ExternalLink,
-  Clock,
   AlertTriangle,
   ArrowRight,
   RefreshCw,
-  Sparkles,
-  BookOpen,
   Calendar,
   Loader2
 } from 'lucide-react';
 import { api } from '../lib/api';
 
-export default function RoadmapPage({ roleId = 'ai-ml-engineer', onProceedToProjects }) {
+export default function RoadmapPage({
+  roleId = 'frontend-developer',
+  defaultHoursPerWeek = 12,
+  defaultTargetWeeks = 8,
+  onProceedToProjects
+}) {
   const [roadmap, setRoadmap] = useState(null);
-  const [hoursPerWeek, setHoursPerWeek] = useState(12);
-  const [targetWeeks, setTargetWeeks] = useState(8);
+  const [hoursPerWeek, setHoursPerWeek] = useState(defaultHoursPerWeek);
+  const [targetWeeks, setTargetWeeks] = useState(defaultTargetWeeks);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
-    loadRoadmap();
+    loadOrCreateRoadmap();
   }, [roleId]);
 
-  const loadRoadmap = async () => {
+  const loadOrCreateRoadmap = async () => {
     setLoading(true);
     try {
-      // First ensure gap analysis is computed for this specific role
-      const gapRes = await api.analyzeGap({ roleId });
+      const [gapRes, latestRes] = await Promise.all([
+        api.analyzeGap({ roleId }),
+        api.getLatestRoadmap()
+      ]);
+
       const analysis = gapRes.analysis || {};
+      const existing = latestRes.roadmap;
 
-      const res = await api.generateRoadmap({
-        targetRole: analysis.roleTitle || 'AI / Machine Learning Engineer',
-        careerTrack: analysis.careerTrack || 'AI/ML',
-        missingSkills: analysis.missingSkills || [],
-        weakSkills: analysis.weakSkills || [],
-        hoursPerWeek,
-        targetWeeks,
-        analysisId: analysis.id
-      });
-
-      if (res.success && res.roadmap) {
-        setRoadmap(res.roadmap);
-        setHoursPerWeek(res.roadmap.hoursPerWeek || 12);
-        setTargetWeeks(res.roadmap.targetWeeks || 8);
+      if (existing && existing.targetRole === analysis.roleTitle) {
+        setRoadmap(existing);
+        setHoursPerWeek(existing.hoursPerWeek || defaultHoursPerWeek);
+        setTargetWeeks(existing.targetWeeks || defaultTargetWeeks);
+      } else {
+        await generateNewRoadmap(defaultHoursPerWeek, defaultTargetWeeks, analysis);
       }
     } catch (e) {
       console.error('Roadmap load error:', e);
@@ -55,15 +52,18 @@ export default function RoadmapPage({ roleId = 'ai-ml-engineer', onProceedToProj
     }
   };
 
-  const generateNewRoadmap = async (hpw, tw) => {
+  const generateNewRoadmap = async (hpw, tw, preloadedAnalysis = null) => {
     setGenerating(true);
     try {
-      const gapRes = await api.analyzeGap({ roleId });
-      const analysis = gapRes.analysis || {};
+      let analysis = preloadedAnalysis;
+      if (!analysis) {
+        const gapRes = await api.analyzeGap({ roleId });
+        analysis = gapRes.analysis || {};
+      }
 
       const res = await api.generateRoadmap({
-        targetRole: analysis.roleTitle || 'AI / Machine Learning Engineer',
-        careerTrack: analysis.careerTrack || 'AI/ML',
+        targetRole: analysis.roleTitle || 'Frontend Web Developer',
+        careerTrack: analysis.careerTrack || 'Web',
         missingSkills: analysis.missingSkills || [],
         weakSkills: analysis.weakSkills || [],
         hoursPerWeek: hpw || hoursPerWeek,
@@ -78,6 +78,28 @@ export default function RoadmapPage({ roleId = 'ai-ml-engineer', onProceedToProj
       console.error('Failed to generate roadmap:', e);
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const handleReplanOrRegenerate = async (hpw, tw) => {
+    if (roadmap && roadmap.completedTasksCount > 0) {
+      setGenerating(true);
+      try {
+        const res = await api.replanRoadmap({
+          roadmapId: roadmap.id,
+          newHoursPerWeek: hpw,
+          newTargetWeeks: tw
+        });
+        if (res.success && res.roadmap) {
+          setRoadmap(res.roadmap);
+        }
+      } catch (e) {
+        console.error('Replan error:', e);
+      } finally {
+        setGenerating(false);
+      }
+    } else {
+      await generateNewRoadmap(hpw, tw);
     }
   };
 
@@ -98,9 +120,9 @@ export default function RoadmapPage({ roleId = 'ai-ml-engineer', onProceedToProj
 
   if (loading) {
     return (
-      <div className="min-h-96 flex flex-col items-center justify-center gap-3">
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
         <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-        <p className="text-xs text-slate-500 font-medium">Constructing topological prerequisite sequence...</p>
+        <p className="text-sm text-slate-600 font-medium">Sequencing prerequisite skills and fitting weekly hours...</p>
       </div>
     );
   }
@@ -109,258 +131,251 @@ export default function RoadmapPage({ roleId = 'ai-ml-engineer', onProceedToProj
   const realityCheck = roadmap?.realityCheck || {};
 
   return (
-    <div className="max-w-5xl mx-auto py-8 sm:py-10 px-4 animate-in fade-in duration-300 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-in fade-in duration-300 space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">
-            <Map className="w-3.5 h-3.5 text-blue-600" />
-            <span>Stage 5: Personalized Time-Fitted Roadmap</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1.5">
-            {roadmap?.targetRole || 'Software Engineer'} Learning Pathway
+          <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+            Step 5 of 7 • Prerequisite-Ordered Time-Fitted Roadmap
+          </span>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-1">
+            {roadmap?.targetRole || 'Career'} Study Plan
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Prerequisite-ordered timeline fitted to your study budget.
+          <p className="text-sm sm:text-base text-slate-600 mt-1">
+            Ordered via Kahn’s prerequisite graph, fitted to your weekly budget, and linked strictly to verified official docs & courses.
           </p>
         </div>
 
-        {/* Progress % */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs text-right shrink-0">
-          <div className="text-xs font-bold text-slate-500">Roadmap Progress</div>
-          <div className="text-2xl font-black text-blue-600">
-            {roadmap?.progressPercentage || 0}%
+        <div className="bg-white border border-slate-200 rounded-2xl px-5 py-3.5 shadow-2xs flex items-center gap-4 shrink-0">
+          <div>
+            <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">Completion</div>
+            <div className="text-2xl font-extrabold text-blue-600">
+              {roadmap?.progressPercentage || 0}%
+            </div>
           </div>
-          <div className="text-[11px] text-slate-400 font-medium">
-            {roadmap?.completedTasksCount || 0} of {roadmap?.totalTasksCount || 0} tasks finished
+          <div className="text-xs text-slate-500 border-l border-slate-200 pl-4">
+            <strong className="text-slate-900 block">{roadmap?.completedTasksCount || 0} / {roadmap?.totalTasksCount || 0}</strong>
+            <span>milestones checked</span>
           </div>
         </div>
       </div>
 
-      {/* Time Budget Interactive Pacing Control */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm space-y-5">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div className="space-y-1">
-            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-blue-600" />
-              <span>Time Budget & Commitment Pacing</span>
-            </h3>
-            <p className="text-xs text-slate-500 font-medium">
-              Estimated Time-to-Ready: <strong className="text-blue-600">{roadmap?.timeToReadyRange || '6 - 9 Weeks'}</strong> (~{roadmap?.totalRequiredHours || 80} total hours)
-            </p>
-          </div>
-
-          <button
-            onClick={() => generateNewRoadmap(hoursPerWeek, targetWeeks)}
-            disabled={generating}
-            className="flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3.5 py-2 rounded-xl border border-blue-200 transition-colors shadow-2xs"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${generating ? 'animate-spin' : ''}`} />
-            <span>Re-compute Schedule</span>
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
-          <div className="space-y-2">
-            <div className="flex justify-between text-xs">
-              <span className="text-slate-700 font-semibold">Study Commitment:</span>
-              <span className="font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100">
-                {hoursPerWeek} hrs / week
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left Sticky Pacing & Reality Check Sidebar (4 cols) */}
+        <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
+          <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-blue-600" />
+                <span>Time-Budget Controls</span>
+              </h3>
+              <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">
+                {roadmap?.timeToReadyRange || '4 - 6 Weeks'}
               </span>
             </div>
-            <input
-              type="range"
-              min="4"
-              max="35"
-              value={hoursPerWeek}
-              onChange={(e) => setHoursPerWeek(Number(e.target.value))}
-              className="w-full accent-blue-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
-            />
-          </div>
 
-          <div className="space-y-2">
-            <div className="flex justify-between text-xs">
-              <span className="text-slate-700 font-semibold">Target Timeline:</span>
-              <span className="font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100">
-                {targetWeeks} weeks
-              </span>
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-sm">
+                  <span className="text-slate-700 font-semibold">Hours / Week</span>
+                  <span className="font-bold text-blue-600">{hoursPerWeek} hrs/wk</span>
+                </div>
+                <input
+                  type="range"
+                  min="4"
+                  max="35"
+                  value={hoursPerWeek}
+                  onChange={(e) => setHoursPerWeek(Number(e.target.value))}
+                  className="w-full accent-blue-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-sm">
+                  <span className="text-slate-700 font-semibold">Target Weeks</span>
+                  <span className="font-bold text-blue-600">{targetWeeks} weeks</span>
+                </div>
+                <input
+                  type="range"
+                  min="2"
+                  max="20"
+                  value={targetWeeks}
+                  onChange={(e) => setTargetWeeks(Number(e.target.value))}
+                  className="w-full accent-blue-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
+                />
+              </div>
+
+              <button
+                onClick={() => handleReplanOrRegenerate(hoursPerWeek, targetWeeks)}
+                disabled={generating}
+                className="w-full flex items-center justify-center gap-2 text-sm font-bold text-white bg-slate-900 hover:bg-blue-600 px-4 py-2.5 rounded-xl transition-colors"
+              >
+                <RefreshCw className={`w-4 h-4 ${generating ? 'animate-spin' : ''}`} />
+                <span>{roadmap?.completedTasksCount > 0 ? 'Re-plan Remaining Tasks' : 'Update Time Fit'}</span>
+              </button>
             </div>
-            <input
-              type="range"
-              min="2"
-              max="20"
-              value={targetWeeks}
-              onChange={(e) => setTargetWeeks(Number(e.target.value))}
-              className="w-full accent-blue-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
-            />
-          </div>
-        </div>
 
-        {/* Reality Check Alert Banner */}
-        <div className={`rounded-2xl p-4 sm:p-5 border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs ${
-          isRealistic
-            ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
-            : 'bg-amber-50/80 border-amber-300 text-amber-950'
-        }`}>
-          <div className="flex items-start gap-3">
-            {isRealistic ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-            ) : (
-              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-            )}
-            <div>
-              <strong className="font-bold block text-sm">
-                {isRealistic ? 'Realistic Pacing Confirmed:' : 'Pacing Reality Check:'}
-              </strong>
-              <p className="mt-1 leading-relaxed text-slate-700">
-                {realityCheck.message ||
-                 (isRealistic
-                   ? `Your ${targetWeeks}-week schedule is realistic and aligns with required hours.`
-                   : 'Selected timeline is too compressed for the total hours required.')}
-              </p>
-            </div>
-          </div>
-
-          {!isRealistic && realityCheck.realisticAlternative && (
-            <button
-              onClick={() => {
-                const alt = realityCheck.realisticAlternative;
-                setHoursPerWeek(alt.recommendedHoursPerWeek || 16);
-                setTargetWeeks(alt.recommendedWeeks || 10);
-                generateNewRoadmap(alt.recommendedHoursPerWeek, alt.recommendedWeeks);
-              }}
-              className="shrink-0 text-xs font-bold text-amber-950 bg-amber-200 hover:bg-amber-300 px-4 py-2.5 rounded-xl transition-all shadow-xs"
-            >
-              Apply Realistic Pacing
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Prerequisite Flow Order Badges */}
-      {roadmap?.sequencedSkills && roadmap.sequencedSkills.length > 0 && (
-        <div className="space-y-2.5">
-          <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
-            Topological Prerequisite Learning Order (Kahn's Sequence)
-          </label>
-          <div className="flex flex-wrap items-center gap-2">
-            {roadmap.sequencedSkills.map((s, idx) => (
-              <React.Fragment key={s.skillName}>
-                <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-800 shadow-2xs flex items-center gap-1.5">
-                  <span className="w-4 h-4 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold flex items-center justify-center">
-                    {idx + 1}
-                  </span>
-                  <span>{s.skillName}</span>
-                </span>
-                {idx < roadmap.sequencedSkills.length - 1 && (
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+            {/* Reality Check Box */}
+            <div className={`rounded-xl p-4 border space-y-2.5 text-xs sm:text-sm ${
+              isRealistic
+                ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+                : 'bg-amber-50/90 border-amber-300 text-amber-950'
+            }`}>
+              <div className="flex items-start gap-2.5">
+                {isRealistic ? (
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                 )}
-              </React.Fragment>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Weekly Milestones & Tasks Checklist */}
-      <div className="space-y-4">
-        <h3 className="text-base font-bold text-slate-900">
-          Weekly Milestone Plan
-        </h3>
-
-        <div className="space-y-4">
-          {roadmap?.weeks?.map(week => (
-            <div
-              key={week.weekNumber}
-              className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4"
-            >
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl bg-blue-600 text-white font-black text-xs flex items-center justify-center shadow-xs">
-                    W{week.weekNumber}
-                  </span>
-                  <div>
-                    <h4 className="font-bold text-sm text-slate-900">{week.title}</h4>
-                    <span className="text-[11px] text-slate-500 font-medium">
-                      Focus: {week.focusSkills?.join(', ')} • ~{week.estimatedHours} study hours
-                    </span>
-                  </div>
+                <div>
+                  <strong className="font-bold block">
+                    {isRealistic ? 'Realistic Schedule Confirmed' : 'Reality Check Warning'}
+                  </strong>
+                  <p className="mt-1 leading-relaxed text-slate-700 text-xs">
+                    {realityCheck.message}
+                  </p>
                 </div>
               </div>
 
-              {/* Tasks List */}
-              <div className="space-y-2.5">
-                {week.tasks?.map(task => (
-                  <div
-                    key={task.id}
-                    onClick={() => handleToggleTask(task.id)}
-                    className={`p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer flex items-start justify-between gap-3 ${
-                      task.completed
-                        ? 'bg-emerald-50/50 border-emerald-200 opacity-80'
-                        : 'bg-slate-50 border-slate-200 hover:border-blue-400 hover:bg-blue-50/20'
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="pt-0.5">
-                        {task.completed ? (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-600 fill-emerald-100" />
-                        ) : (
-                          <Circle className="w-5 h-5 text-slate-400" />
-                        )}
-                      </div>
-                      <div>
-                        <h5 className={`text-xs sm:text-sm font-bold ${
-                          task.completed ? 'line-through text-slate-400' : 'text-slate-900'
-                        }`}>
-                          {task.title}
-                        </h5>
-                        <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-relaxed">{task.description}</p>
-                      </div>
-                    </div>
+              {!isRealistic && realityCheck.realisticAlternative && (
+                <button
+                  onClick={() => {
+                    const alt = realityCheck.realisticAlternative;
+                    const recWeeks = alt.recommendedWeeks || 10;
+                    setTargetWeeks(recWeeks);
+                    handleReplanOrRegenerate(hoursPerWeek, recWeeks);
+                  }}
+                  className="w-full text-xs font-bold text-amber-950 bg-amber-200 hover:bg-amber-300 px-3 py-2 rounded-lg transition-colors"
+                >
+                  Use Realistic {realityCheck.realisticAlternative.recommendedWeeks}-Week Plan
+                </button>
+              )}
+            </div>
+          </div>
 
-                    {/* Curated Resource Link */}
-                    {task.resource && (
-                      <div className="shrink-0 flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                        {task.resource.docsUrl && (
-                          <a
-                            href={task.resource.docsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 hover:underline bg-white border border-slate-200 px-2.5 py-1 rounded-lg shadow-2xs"
-                          >
-                            <span>Docs</span>
-                            <ExternalLink className="w-2.5 h-2.5" />
-                          </a>
-                        )}
-                        {task.resource.courseUrl && (
-                          <a
-                            href={task.resource.courseUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 hover:underline bg-white border border-slate-200 px-2.5 py-1 rounded-lg shadow-2xs"
-                          >
-                            <span>Course</span>
-                            <ExternalLink className="w-2.5 h-2.5" />
-                          </a>
-                        )}
-                      </div>
-                    )}
+          {/* Prerequisite Sequence Card */}
+          {roadmap?.sequencedSkills && roadmap.sequencedSkills.length > 0 && (
+            <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Prerequisite Order
+              </h4>
+              <div className="space-y-2">
+                {roadmap.sequencedSkills.map((s, idx) => (
+                  <div key={s.skillName} className="flex items-center justify-between text-xs sm:text-sm bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
+                    <span className="font-semibold text-slate-800">
+                      {idx + 1}. {s.skillName}
+                    </span>
+                    <span className="text-xs font-mono text-slate-500">~{s.hoursToLearn}h</span>
                   </div>
                 ))}
               </div>
             </div>
-          ))}
+          )}
         </div>
-      </div>
 
-      {/* Primary Action Button */}
-      <div className="flex justify-end pt-4">
-        <button
-          onClick={onProceedToProjects}
-          className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm px-6 py-3 rounded-2xl shadow-lg shadow-blue-500/25 transition-all hover:scale-[1.01]"
-        >
-          <span>View Matched Portfolio Projects</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
+        {/* Right Weekly Milestones Checklist (8 cols) */}
+        <div className="lg:col-span-8 space-y-5">
+          {(!roadmap?.weeks || roadmap.weeks.length === 0) ? (
+            <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center space-y-3">
+              <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+              <h3 className="text-lg font-bold text-slate-900">All Required Competencies Verified!</h3>
+              <p className="text-sm text-slate-600">
+                You have already demonstrated strong readiness for {roadmap?.targetRole}. Proceed directly to portfolio projects and interview prep!
+              </p>
+            </div>
+          ) : (
+            roadmap.weeks.map(week => (
+              <div
+                key={week.weekNumber}
+                className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs space-y-4"
+              >
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
+                  <div className="flex items-center gap-3">
+                    <span className="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center">
+                      W{week.weekNumber}
+                    </span>
+                    <div>
+                      <h4 className="font-bold text-base text-slate-900">{week.title}</h4>
+                      <span className="text-xs text-slate-500 font-medium">
+                        Focus: {week.focusSkills?.join(', ')} • ~{week.estimatedHours} hrs scheduled
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2.5">
+                  {week.tasks?.map(task => (
+                    <div
+                      key={task.id}
+                      onClick={() => handleToggleTask(task.id)}
+                      className={`p-4 rounded-xl border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                        task.completed
+                          ? 'bg-emerald-50/50 border-emerald-200'
+                          : 'bg-slate-50/70 border-slate-200 hover:border-blue-400 hover:bg-white'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="pt-0.5">
+                          {task.completed ? (
+                            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                          ) : (
+                            <Circle className="w-5 h-5 text-slate-400" />
+                          )}
+                        </div>
+                        <div>
+                          <h5 className={`text-sm font-bold ${
+                            task.completed ? 'line-through text-slate-400' : 'text-slate-900'
+                          }`}>
+                            {task.title}
+                            <span className="ml-2 text-xs font-mono font-normal text-slate-500">({task.hours}h)</span>
+                          </h5>
+                          <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{task.description}</p>
+                        </div>
+                      </div>
+
+                      {task.resource && (
+                        <div className="shrink-0 flex items-center gap-2 pl-8 sm:pl-0" onClick={(e) => e.stopPropagation()}>
+                          {task.resource.docsUrl && (
+                            <a
+                              href={task.resource.docsUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:bg-blue-50 bg-white border border-slate-200 px-3 py-1.5 rounded-lg"
+                            >
+                              <span>Official Docs</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                          {task.resource.courseUrl && (
+                            <a
+                              href={task.resource.courseUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 hover:bg-indigo-50 bg-white border border-slate-200 px-3 py-1.5 rounded-lg"
+                            >
+                              <span>Free Course</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))
+          )}
+
+          <div className="flex justify-end pt-2">
+            <button
+              onClick={onProceedToProjects}
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base px-7 py-3.5 rounded-xl shadow-md shadow-blue-600/20 transition-all"
+            >
+              <span>Explore Gap-Matched Portfolio Projects</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

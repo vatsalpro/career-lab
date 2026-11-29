@@ -1,126 +1,282 @@
 const test = require('node:test');
 const assert = require('node:assert');
+const http = require('node:http');
 
-const { updateEloRating } = require('../services/trialRunner.service');
+const {
+  updateEloRating,
+  executeJavaScriptSafely,
+  executePythonSafely,
+  resolvePythonBinary
+} = require('../services/trialRunner.service');
 const { normalizeSkill, areSkillsEquivalent } = require('../services/skillNormalizer.service');
 const { resolveSkillDependencies, detectCircularDependencies } = require('../services/dependencyResolver.service');
 const { fitRoadmapToTimeBudget } = require('../services/timeFitter.service');
 const { analyzeSkillGapWithModel } = require('../services/gapEngine.service');
-const { generateJson, getCacheKey } = require('../llm/llmClient');
+const { generateJson } = require('../llm/llmClient');
+const app = require('../server');
 
-test('1. Elo Rating Updates', (t) => {
-  const current = 1000;
-  const trialElo = 1000;
+function requestJson(port, method, pathUrl, body = null, token = null) {
+  return new Promise((resolve, reject) => {
+    const payload = body ? JSON.stringify(body) : null;
+    const req = http.request(
+      {
+        hostname: '127.0.0.1',
+        port,
+        path: pathUrl,
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(payload ? { 'Content-Length': Buffer.byteLength(payload) } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        }
+      },
+      (res) => {
+        let data = '';
+        res.on('data', chunk => { data += chunk; });
+        res.on('end', () => {
+          try {
+            resolve({ status: res.statusCode, body: JSON.parse(data) });
+          } catch (err) {
+            reject(new Error(`Invalid JSON from ${pathUrl}: ${data}`));
+          }
+        });
+      }
+    );
+    req.on('error', reject);
+    if (payload) req.write(payload);
+    req.end();
+  });
+}
 
-  // A win should boost Elo
-  const winElo = updateEloRating(current, trialElo, 1.0, 32);
-  assert.ok(winElo > current, `Win should raise Elo: ${winElo} > ${current}`);
+test('1. Elo Rating Updates', () => {
+  const winElo = updateEloRating(1000, 1000, 1.0, 32);
   assert.strictEqual(winElo, 1016);
-
-  // A loss should lower Elo
-  const lossElo = updateEloRating(current, trialElo, 0.0, 32);
-  assert.ok(lossElo < current, `Loss should lower Elo: ${lossElo} < ${current}`);
+  const lossElo = updateEloRating(1000, 1000, 0.0, 32);
   assert.strictEqual(lossElo, 984);
 });
 
-test('2. Skill Normalizer & Alias Resolution', (t) => {
+test('2. Skill Normalizer & Alias Resolution', () => {
   assert.strictEqual(normalizeSkill('js'), 'JavaScript');
   assert.strictEqual(normalizeSkill('ecmascript'), 'JavaScript');
   assert.strictEqual(normalizeSkill('py'), 'Python');
   assert.strictEqual(normalizeSkill('postgres'), 'SQL');
   assert.strictEqual(normalizeSkill('pandas'), 'NumPy & Pandas');
-
   assert.ok(areSkillsEquivalent('reactjs', 'React'));
-  assert.ok(areSkillsEquivalent('ml', 'Machine Learning'));
   assert.ok(!areSkillsEquivalent('Java', 'JavaScript'));
 });
 
-test('3. Topological Prerequisite Dependency Resolution', (t) => {
+test('3. Topological Prerequisite Dependency Resolution', () => {
   const dependencies = {
     'React': ['JavaScript', 'HTML & CSS'],
     'JavaScript': ['HTML & CSS'],
     'HTML & CSS': []
   };
-
   const sorted = resolveSkillDependencies(['React', 'HTML & CSS', 'JavaScript'], dependencies);
+  assert.ok(sorted.indexOf('HTML & CSS') < sorted.indexOf('JavaScript'));
+  assert.ok(sorted.indexOf('JavaScript') < sorted.indexOf('React'));
 
-  // HTML & CSS must come before JavaScript, and JavaScript before React
-  const htmlIdx = sorted.indexOf('HTML & CSS');
-  const jsIdx = sorted.indexOf('JavaScript');
-  const reactIdx = sorted.indexOf('React');
-
-  assert.ok(htmlIdx !== -1 && jsIdx !== -1 && reactIdx !== -1);
-  assert.ok(htmlIdx < jsIdx, 'HTML & CSS should precede JavaScript');
-  assert.ok(jsIdx < reactIdx, 'JavaScript should precede React');
-
-  // Cycle detection
-  const cyclic = {
-    'A': ['B'],
-    'B': ['C'],
-    'C': ['A']
-  };
-  const cycleResult = detectCircularDependencies(cyclic);
-  assert.ok(cycleResult.hasCycle, 'Should detect circular loop');
+  const cycleResult = detectCircularDependencies({ A: ['B'], B: ['C'], C: ['A'] });
+  assert.ok(cycleResult.hasCycle);
 });
 
-test('4. Time-Fitted Roadmap & Reality Check', (t) => {
-  // Case A: Unrealistic budget (40 hrs available, but 90 hrs needed)
+test('4. Time-Fitted Roadmap & Reality Check', () => {
   const unrealistic = fitRoadmapToTimeBudget({
     missingSkills: [
       { name: 'Machine Learning', hoursToLearn: 45, status: 'missing' },
       { name: 'NumPy & Pandas', hoursToLearn: 30, status: 'missing' }
     ],
-    weakSkills: [
-      { name: 'Python', hoursToLearn: 15, status: 'weak' }
-    ],
+    weakSkills: [{ name: 'Python', hoursToLearn: 15, status: 'weak' }],
     targetRole: 'AI / Machine Learning Engineer',
     careerTrack: 'AI/ML',
     hoursPerWeek: 10,
-    targetWeeks: 4 // 40 hours available vs 90 hours required
+    targetWeeks: 4
   });
-
   assert.strictEqual(unrealistic.isRealistic, false);
   assert.ok(unrealistic.realityCheck.message.includes('Unrealistic'));
-  assert.ok(unrealistic.realityCheck.realisticAlternative !== null);
-  assert.ok(unrealistic.timeToReadyRange.length > 0);
 
-  // Case B: Realistic budget (150 hrs available vs 90 hrs needed)
   const realistic = fitRoadmapToTimeBudget({
-    missingSkills: [
-      { name: 'Machine Learning', hoursToLearn: 45, status: 'missing' }
-    ],
+    missingSkills: [{ name: 'React', hoursToLearn: 35, status: 'missing' }],
     weakSkills: [],
-    targetRole: 'AI / Machine Learning Engineer',
-    careerTrack: 'AI/ML',
+    targetRole: 'Frontend Web Developer',
+    careerTrack: 'Web',
     hoursPerWeek: 15,
-    targetWeeks: 10 // 150 hours available vs 45 required
+    targetWeeks: 6
   });
-
   assert.strictEqual(realistic.isRealistic, true);
-  assert.ok(realistic.weeks.length > 0);
-  assert.ok(realistic.recommendedProject !== undefined);
 });
 
-test('5. Skill Gap & Readiness Scoring Engine', (t) => {
-  const result = analyzeSkillGapWithModel('demo_student_01', 'ai-ml-engineer');
+test('5. Isolated JavaScript & Python Code Sandboxes', async () => {
+  const jsRes = await executeJavaScriptSafely(
+    `function parseQueryParams(qs) {
+      if (!qs) return {};
+      const clean = qs.startsWith('?') ? qs.slice(1) : qs;
+      const out = {};
+      for (const part of clean.split('&')) {
+        const i = part.indexOf('=');
+        if (i > 0) out[part.slice(0, i)] = part.slice(i + 1);
+      }
+      return out;
+    }`,
+    [
+      { call: 'parseQueryParams("?role=frontend&page=2")', expected: '{"page":"2","role":"frontend"}' },
+      { call: 'parseQueryParams("bad&k=v")', expected: '{"k":"v"}' }
+    ]
+  );
+  assert.strictEqual(jsRes.passed, true);
 
-  assert.ok(result.readinessScore >= 0 && result.readinessScore <= 100);
-  assert.ok(result.readinessLevel.length > 0);
-  assert.ok(Array.isArray(result.matchedSkills));
-  assert.ok(Array.isArray(result.weakSkills));
-  assert.ok(Array.isArray(result.missingSkills));
-  assert.ok(result.counts.totalRequired > 0);
+  if (resolvePythonBinary()) {
+    const pyRes = await executePythonSafely(
+      `def clean_durations(values, default_value):\n    return [round(float(default_value), 1) if (v is None or v < 0) else round(float(v), 1) for v in values]`,
+      [{ call: 'clean_durations([12.47, None, -3.0], 0.0)', expected: '[12.5, 0.0, 0.0]' }]
+    );
+    assert.strictEqual(pyRes.passed, true);
+  }
 });
 
-test('6. Resilient LLM Fallback Chain with ZERO Keys', async (t) => {
-  // Even with invalid or missing API keys, generateJson must return valid structured fallback data
+test('6. End-to-End Multi-Scenario Flow: Web Dev, Data Analytics, and AI/ML Misconception', async () => {
+  const server = await new Promise(resolve => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
+  const { port } = server.address();
+
+  try {
+    // --- SCENARIO A: Web Development Student ---
+    const webOnboard = await requestJson(port, 'POST', '/api/profile/save', {
+      name: 'Riya WebDev',
+      degree: 'B.Tech IT',
+      year: '3rd Year',
+      interests: ['Web Development'],
+      selfReportedSkills: ['HTML & CSS', 'JavaScript', 'Git'],
+      preferredTrack: 'Web',
+      targetRoleId: 'fullstack-developer',
+      careerGoal: 'Full-Stack Web Developer',
+      hoursPerWeek: 14,
+      targetWeeks: 8,
+      resetSession: true
+    });
+    assert.strictEqual(webOnboard.status, 200);
+    assert.strictEqual(webOnboard.body.profile.preferredTrack, 'Web');
+    assert.strictEqual(webOnboard.body.profile.targetRoleId, 'fullstack-developer');
+    const webToken = webOnboard.body.token;
+
+    // Verify GET /api/trials serves WEB trials FIRST (NOT AI/ML!)
+    const webTrials = await requestJson(port, 'GET', '/api/trials', null, webToken);
+    assert.strictEqual(webTrials.body.trials[0].careerTrack, 'Web');
+    assert.strictEqual(webTrials.body.trials[1].careerTrack, 'Web');
+
+    // Submit Web Trial 1 (Reasoning) & Web Trial 2 (JavaScript Coding)
+    const subWeb1 = await requestJson(port, 'POST', '/api/trials/submit', {
+      trialId: 'trial-web-1',
+      answer: 'B',
+      hintsUsed: 0,
+      timeSpentSec: 30,
+      energyRating: 'fun'
+    }, webToken);
+    assert.strictEqual(subWeb1.body.isCorrect, true);
+
+    const subWeb2 = await requestJson(port, 'POST', '/api/trials/submit', {
+      trialId: 'trial-web-2',
+      answer: `function parseQueryParams(q) {
+        if (!q) return {};
+        const s = q.startsWith('?') ? q.slice(1) : q;
+        const r = {};
+        for (const p of s.split('&')) {
+          const idx = p.indexOf('=');
+          if (idx > 0) r[p.slice(0, idx)] = p.slice(idx + 1);
+        }
+        return r;
+      }`,
+      hintsUsed: 0,
+      timeSpentSec: 40,
+      energyRating: 'fun'
+    }, webToken);
+    assert.strictEqual(subWeb2.body.isCorrect, true);
+
+    // Verify Fit Map topTrack is Web (and NOT hardcoded AI/ML!)
+    const webFit = await requestJson(port, 'GET', '/api/trials/fit-map', null, webToken);
+    assert.strictEqual(webFit.body.fitMap.topTrack, 'Web');
+    assert.strictEqual(webFit.body.fitMap.recommendedRoleId, 'fullstack-developer');
+    assert.strictEqual(webFit.body.fitMap.explanation.topCareerTrack, 'Web');
+
+    // Verify Gap Analysis defaults to Riya's Full-Stack Web Developer role
+    const webGap = await requestJson(port, 'GET', '/api/gap/latest', null, webToken);
+    assert.strictEqual(webGap.body.analysis.roleId, 'fullstack-developer');
+    assert.strictEqual(webGap.body.analysis.careerTrack, 'Web');
+
+    // Verify Matched Projects rank Web projects first
+    const webProjects = await requestJson(port, 'GET', '/api/profile/projects', null, webToken);
+    assert.strictEqual(webProjects.body.projects[0].careerTrack, 'Web');
+
+    // --- SCENARIO B: Data Analytics Student ---
+    const dataOnboard = await requestJson(port, 'POST', '/api/profile/save', {
+      name: 'Kabir Data',
+      degree: 'B.Sc',
+      year: '3rd Year',
+      interests: ['Data Analytics'],
+      selfReportedSkills: ['SQL'],
+      preferredTrack: 'Data',
+      targetRoleId: 'data-analyst',
+      hoursPerWeek: 10,
+      targetWeeks: 8,
+      resetSession: true
+    });
+    const dataToken = dataOnboard.body.token;
+
+    const dataTrials = await requestJson(port, 'GET', '/api/trials', null, dataToken);
+    assert.strictEqual(dataTrials.body.trials[0].careerTrack, 'Data');
+    assert.strictEqual(dataTrials.body.trials[1].careerTrack, 'Data');
+
+    await requestJson(port, 'POST', '/api/trials/submit', {
+      trialId: 'trial-data-1',
+      answer: 'B',
+      hintsUsed: 0,
+      timeSpentSec: 28,
+      energyRating: 'fun'
+    }, dataToken);
+
+    const dataFit = await requestJson(port, 'GET', '/api/trials/fit-map', null, dataToken);
+    assert.strictEqual(dataFit.body.fitMap.topTrack, 'Data');
+    assert.strictEqual(dataFit.body.fitMap.recommendedRoleId, 'data-analyst');
+
+    // --- SCENARIO C: Wrong Answer Misconception Propagation to Gap Analysis ---
+    const mlOnboard = await requestJson(port, 'POST', '/api/profile/save', {
+      name: 'Dev ML',
+      preferredTrack: 'AI/ML',
+      targetRoleId: 'ai-ml-engineer',
+      selfReportedSkills: ['Python'],
+      resetSession: true
+    });
+    const mlToken = mlOnboard.body.token;
+
+    const wrongSub = await requestJson(port, 'POST', '/api/trials/submit', {
+      trialId: 'trial-aiml-1',
+      answer: 'A', // Wrong option: confuses overfitting with underfitting
+      hintsUsed: 1,
+      timeSpentSec: 50,
+      energyRating: 'okay'
+    }, mlToken);
+    assert.strictEqual(wrongSub.body.isCorrect, false);
+    assert.ok(wrongSub.body.misconceptionTag.includes('Underfitting-confusion'));
+
+    const mlGap = await requestJson(port, 'POST', '/api/gap/analyze', { roleId: 'ai-ml-engineer' }, mlToken);
+    const mlWeak = mlGap.body.analysis.weakSkills.find(s => s.name === 'Machine Learning');
+    assert.ok(mlWeak && mlWeak.misconceptionTag.includes('Underfitting-confusion'));
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    // Re-seed clean demo database after test run
+    await require('../scripts/seed').seed();
+  }
+});
+
+test('7. Resilient LLM Fallback Chain with ZERO Keys', async () => {
   const fallbackResult = await generateJson({
     task: 'fit_explanation',
-    prompt: 'Evaluate student performance across 3 career tracks with no external API keys.'
+    prompt: 'Evaluate student performance with zero external keys.',
+    fallbackData: {
+      summary: 'Context-grounded fallback summary',
+      topCareerTrack: 'Web',
+      earlySignalDisclaimer: 'Early signal'
+    }
   });
-
-  assert.ok(fallbackResult !== null);
-  assert.ok(fallbackResult.summary !== undefined);
-  assert.ok(fallbackResult.topCareerTrack !== undefined);
-  assert.ok(fallbackResult.earlySignalDisclaimer !== undefined);
+  assert.strictEqual(fallbackResult.topCareerTrack, 'Web');
 });

@@ -11,6 +11,10 @@ if (!fs.existsSync(CACHE_DIR)) {
   fs.mkdirSync(CACHE_DIR, { recursive: true });
 }
 
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 function getCacheKey(task, prompt) {
   return crypto.createHash('sha256').update(`${task}::${prompt.trim()}`).digest('hex');
 }
@@ -19,7 +23,9 @@ function readFromCache(cacheKey) {
   const filePath = path.join(CACHE_DIR, `${cacheKey}.json`);
   if (fs.existsSync(filePath)) {
     try {
-      return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      if (parsed && parsed.__isStaticFallback) return null;
+      return parsed;
     } catch (e) {
       return null;
     }
@@ -67,7 +73,6 @@ function parseAndValidate(rawText, schema) {
   try {
     parsed = JSON.parse(cleaned);
   } catch (err) {
-    // Attempt to locate first { and last }
     const firstBrace = cleaned.indexOf('{');
     const lastBrace = cleaned.lastIndexOf('}');
     if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
@@ -90,7 +95,6 @@ function parseAndValidate(rawText, schema) {
   return parsed;
 }
 
-// Low-level HTTP/HTTPS JSON post request helper
 function postJson(urlStr, headers, bodyObj, timeoutMs = 7000) {
   return new Promise((resolve, reject) => {
     const parsedUrl = new URL(urlStr);
@@ -133,6 +137,16 @@ function postJson(urlStr, headers, bodyObj, timeoutMs = 7000) {
   });
 }
 
+async function callWith429Retry(requestFn) {
+  const res = await requestFn();
+  if (res.statusCode === 429) {
+    const retryAfterSec = Math.min(4, Math.max(1, parseInt(res.headers?.['retry-after'] || '1', 10) || 1));
+    await sleep(retryAfterSec * 1000);
+    return requestFn();
+  }
+  return res;
+}
+
 // 1. Groq Provider
 async function callGroq(prompt, systemPrompt, tier = 'small') {
   const apiKey = process.env.GROQ_API_KEY;
@@ -151,16 +165,12 @@ async function callGroq(prompt, systemPrompt, tier = 'small') {
     response_format: { type: 'json_object' }
   };
 
-  const res = await postJson(url, headers, body);
-  if (res.statusCode === 429) {
-    const retryAfter = parseInt(res.headers['retry-after'] || '2', 10);
-    throw new Error(`429 Rate Limit from Groq (retry-after: ${retryAfter}s)`);
-  }
+  const res = await callWith429Retry(() => postJson(url, headers, body));
   if (res.statusCode >= 200 && res.statusCode < 300) {
     const json = JSON.parse(res.body);
     return json.choices?.[0]?.message?.content;
   }
-  throw new Error(`Groq error ${res.statusCode}: ${res.body}`);
+  throw new Error(`Groq error ${res.statusCode}`);
 }
 
 // 2. Google Gemini Flash Provider
@@ -174,19 +184,16 @@ async function callGemini(prompt, systemPrompt) {
     contents: [{ parts: [{ text: fullPrompt }] }],
     generationConfig: {
       temperature: 0.2,
-      responseMimeType: "application/json"
+      responseMimeType: 'application/json'
     }
   };
 
-  const res = await postJson(url, {}, body);
-  if (res.statusCode === 429) {
-    throw new Error(`429 Rate Limit from Gemini Flash`);
-  }
+  const res = await callWith429Retry(() => postJson(url, {}, body));
   if (res.statusCode >= 200 && res.statusCode < 300) {
     const json = JSON.parse(res.body);
     return json.candidates?.[0]?.content?.parts?.[0]?.text;
   }
-  throw new Error(`Gemini error ${res.statusCode}: ${res.body}`);
+  throw new Error(`Gemini error ${res.statusCode}`);
 }
 
 // 3. OpenRouter Free Provider
@@ -209,20 +216,21 @@ async function callOpenRouter(prompt, systemPrompt) {
     temperature: 0.2
   };
 
-  const res = await postJson(url, headers, body);
+  const res = await callWith429Retry(() => postJson(url, headers, body));
   if (res.statusCode >= 200 && res.statusCode < 300) {
     const json = JSON.parse(res.body);
     return json.choices?.[0]?.message?.content;
   }
-  throw new Error(`OpenRouter error ${res.statusCode}: ${res.body}`);
+  throw new Error(`OpenRouter error ${res.statusCode}`);
 }
 
-// 4. Local Ollama Provider
+// 4. Local Ollama Provider (only attempted if OLLAMA_ENABLED=true or OLLAMA_MODEL is set, avoiding 3s lag when no local server runs)
 async function callOllama(prompt, systemPrompt) {
+  if (!process.env.OLLAMA_ENABLED && !process.env.OLLAMA_MODEL) return null;
   const baseUrl = process.env.OLLAMA_BASE_URL || 'http://localhost:11434';
   const url = `${baseUrl}/api/generate`;
   const body = {
-    model: 'llama3',
+    model: process.env.OLLAMA_MODEL || 'llama3',
     system: systemPrompt || 'Respond in pure JSON only.',
     prompt,
     stream: false,
@@ -230,13 +238,12 @@ async function callOllama(prompt, systemPrompt) {
   };
 
   try {
-    const res = await postJson(url, {}, body, 3000);
+    const res = await postJson(url, {}, body, 2500);
     if (res.statusCode === 200) {
       const json = JSON.parse(res.body);
       return json.response;
     }
   } catch (e) {
-    // Ollama not running locally
     return null;
   }
   return null;
@@ -244,10 +251,9 @@ async function callOllama(prompt, systemPrompt) {
 
 /**
  * Main generate_json orchestrator with resilient fallback chain and caching.
- * Guarantee: NEVER crashes. If all API keys fail or are absent, returns validated fallback JSON.
+ * Guarantee: NEVER crashes. If all API keys fail or are absent, returns context-aware fallbackData or prewritten fallback JSON.
  */
-async function generateJson({ task, prompt, systemPrompt, schema, tier = 'small' }) {
-  // 1. Check disk cache first
+async function generateJson({ task, prompt, systemPrompt, schema, tier = 'small', fallbackData = null }) {
   const cacheKey = getCacheKey(task, prompt);
   const cached = readFromCache(cacheKey);
   if (cached) {
@@ -257,48 +263,45 @@ async function generateJson({ task, prompt, systemPrompt, schema, tier = 'small'
       }
       return cached;
     } catch (e) {
-      // cache corrupted, recompute
+      // recompute
     }
   }
 
   const providers = [
-    { name: 'Groq', fn: () => callGroq(prompt, systemPrompt, tier) },
-    { name: 'Gemini', fn: () => callGemini(prompt, systemPrompt) },
-    { name: 'OpenRouter', fn: () => callOpenRouter(prompt, systemPrompt) },
-    { name: 'Ollama', fn: () => callOllama(prompt, systemPrompt) }
+    { name: 'Groq', fn: (p) => callGroq(p, systemPrompt, tier) },
+    { name: 'Gemini', fn: (p) => callGemini(p, systemPrompt) },
+    { name: 'OpenRouter', fn: (p) => callOpenRouter(p, systemPrompt) },
+    { name: 'Ollama', fn: (p) => callOllama(p, systemPrompt) }
   ];
-
-  let rawOutput = null;
-  let activeProvider = null;
 
   for (const provider of providers) {
     try {
-      rawOutput = await provider.fn();
-      if (rawOutput && rawOutput.trim().length > 0) {
-        activeProvider = provider.name;
-        break;
+      let rawOutput = await provider.fn(prompt);
+      if (!rawOutput || !rawOutput.trim()) continue;
+
+      try {
+        const validated = parseAndValidate(rawOutput, schema);
+        writeToCache(cacheKey, validated);
+        return validated;
+      } catch (valErr) {
+        // Retry once with strict JSON reminder per spec
+        const retryOutput = await provider.fn(`${prompt}\n\nSTRICT REQUIREMENT: Return valid JSON matching the requested keys only.`);
+        if (retryOutput && retryOutput.trim()) {
+          const validatedRetry = parseAndValidate(retryOutput, schema);
+          writeToCache(cacheKey, validatedRetry);
+          return validatedRetry;
+        }
       }
     } catch (err) {
       console.warn(`[LLM Layer] Provider ${provider.name} failed for task "${task}":`, err.message);
     }
   }
 
-  // Parse and validate response
-  if (rawOutput) {
-    try {
-      const validated = parseAndValidate(rawOutput, schema);
-      writeToCache(cacheKey, validated);
-      return validated;
-    } catch (validationErr) {
-      console.warn(`[LLM Layer] Validation error on ${activeProvider} response: ${validationErr.message}`);
-    }
+  if (fallbackData) {
+    return typeof fallbackData === 'function' ? fallbackData() : fallbackData;
   }
 
-  // Return curated fallback JSON
-  console.log(`[LLM Layer] Using verified fallback JSON for task "${task}"`);
-  const fallbackData = getPrewrittenFallback(task);
-  writeToCache(cacheKey, fallbackData);
-  return fallbackData;
+  return getPrewrittenFallback(task);
 }
 
 module.exports = {

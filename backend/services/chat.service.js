@@ -1,73 +1,132 @@
 const { generateJson } = require('../llm/llmClient');
 
-// Comprehensive Offline Semantic Knowledge Base covering all key career domains
 const KNOWLEDGE_BASE = {
-  interview: {
-    keywords: ['interview', 'interview question', 'technical round', 'hr round', 'mock interview', 'coding round', 'behavioral', 'star method', 'interview prep'],
+  web: {
+    keywords: ['react', 'frontend', 'event loop', 'microtask', 'javascript', 'js', 'css', 'dom', 'node', 'express', 'rest', 'api', 'web'],
     handler: (msg, context) => {
-      const gaps = context.missingSkills && context.missingSkills.length > 0
-        ? context.missingSkills.join(', ')
-        : 'System Architecture & Data Structures';
-
+      const role = context.targetRole || 'Frontend / Full-Stack Web Developer';
       return {
-        reply: `Here is your **Targeted Technical Interview Preparation Plan** 🎯 based on your diagnosed skill gaps:
+        reply: `### Web Development Interview Brief (${role})
 
-1. **Top Focus Areas (Bridging Your Diagnosed Gaps: ${gaps})**:
-   - **Explain Trade-offs**: When asked about ${gaps.split(',')[0] || 'core concepts'}, explain *why* you chose a specific data structure or algorithm over alternatives.
-   - **Edge Cases First**: Always check input constraints, negative numbers, empty arrays, and null values before typing code.
-   - **Time & Space Complexity**: State Big-$O$ complexity immediately ($O(N)$, $O(N \\log N)$, $O(1)$ space).
+1. **JavaScript Runtime & Event Loop**:
+   - **Call Stack vs Queues**: Synchronous code runs first; **Microtasks** (\`Promise.then\`, \`queueMicrotask\`) drain completely before the next **Macrotask** (\`setTimeout\`, I/O).
+   - **Closures & Stale State**: In React hooks, always declare external values in \`useEffect\` / \`useCallback\` dependency arrays or use functional state updates \`setCount(c => c + 1)\`.
 
-2. **Behavioral STAR Technique**:
-   - **Situation**: Describe the project context.
-   - **Task**: The specific problem you faced.
-   - **Action**: The exact technical initiative you took.
-   - **Result**: Quantified impact (e.g., *"Reduced latency by 35%"*).
+2. **React & Modern UI Architecture**:
+   - Keep state as local as possible; lift state only when sibling components coordinate.
+   - Prevent unnecessary re-renders via clean component composition before reaching for \`useMemo\`.
 
-👉 *Try solving trials again under timed conditions on the **Career Trials** tab to build interview confidence!*`,
+3. **REST APIs & Backend Contracts**:
+   - Use proper status codes: \`200 OK\`, \`201 Created\` (POST), \`400 Bad Request\` (validation), \`401 Unauthorized\`, \`404 Not Found\`.
+   - Sanitize query parameters and validate payloads at the route boundary.`,
         suggestedChips: [
-          'Give me Python interview questions',
-          'Explain overfitting vs underfitting',
-          'How to answer STAR questions?',
-          'What-If Career Simulation'
+          'Give me 3 React & JS interview questions',
+          'Explain STAR behavioral format',
+          'How to close my remaining skill gaps?'
         ]
       };
     }
   },
 
-  roadmap: {
-    keywords: ['roadmap', 'curriculum', 'learning path', 'study plan', 'pathway', 'how to start', 'guide me'],
+  data: {
+    keywords: ['sql', 'join', 'left join', 'window function', 'pandas', 'data', 'statistics', 'a/b', 'hypothesis', 'median', 'outlier'],
+    handler: (msg, context) => {
+      const role = context.targetRole || 'Data Analyst / Data Scientist';
+      return {
+        reply: `### Data & Analytics Interview Brief (${role})
+
+1. **SQL Predicate & Join Mastery**:
+   - **LEFT JOIN Trap**: Filtering a right-table column inside \`WHERE\` discards \`NULL\` rows and turns a \`LEFT JOIN\` into an \`INNER JOIN\`. Put right-table filters inside the \`ON\` clause instead.
+   - **Window Functions**: Practice \`ROW_NUMBER()\`, \`RANK()\`, and \`LAG()\` with \`PARTITION BY\` for cohort and retention queries.
+
+2. **Data Cleaning & Imputation**:
+   - Check \`NULL\` / \`None\` before numeric comparisons, and prefer **Median** over Mean on skewed distributions (session duration, revenue) to resist outlier distortion.
+
+3. **Experimentation & Metrics**:
+   - Always pair **p-values** (statistical significance) with **confidence intervals & effect size** (practical business significance).`,
+        suggestedChips: [
+          'Ask me a SQL window function question',
+          'Explain A/B test sample ratio mismatch',
+          'What portfolio project proves SQL + Python?'
+        ]
+      };
+    }
+  },
+
+  aiml: {
+    keywords: ['overfitting', 'underfitting', 'ml', 'machine learning', 'rag', 'cosine', 'embedding', 'llm', 'regularization', 'dropout', 'precision', 'recall'],
     handler: (msg, context) => {
       const role = context.targetRole || 'AI / Machine Learning Engineer';
       return {
-        reply: `Here is your **Strategic Competency Roadmap** for **${role}** 🗺️:
+        reply: `### AI & Machine Learning Interview Brief (${role})
 
-- 📅 **Phase 1: Foundations & Core Logic**
-  - Master clean data structures, algorithm efficiency, and version control with Git.
-- 📅 **Phase 2: Domain-Specific Tooling**
-  - Practice hands-on libraries, API protocols, and testing frameworks.
-- 📅 **Phase 3: Portfolio Capstone**
-  - Build and deploy one end-to-end verified portfolio project from your recommended projects list.
-- 📅 **Phase 4: Mock Technical Polish**
-  - Timed problem solving and system design discussions.
+1. **Generalization & Diagnostics**:
+   - **Overfitting**: Near-zero training loss paired with rising validation loss. Mitigate via **early stopping**, **dropout**, **L2 weight decay**, or **data augmentation**.
+   - **Data Leakage**: Fit scalers/imputers strictly on the **training split**, then transform validation/test splits.
 
-Check out your personalized, time-fitted weekly milestones on the **Roadmap** tab!`,
-        suggestedChips: ['Check my skill gaps', 'View Recommended Projects', 'Simulate What-If Boost']
+2. **Embeddings & RAG Systems**:
+   - **Cosine Similarity** (\`A·B / (||A|| ||B||)\`) measures directional semantic alignment independent of document length; always guard against zero-norm vectors.
+   - Ground LLM responses with retrieved chunk IDs to prevent hallucinated citations.
+
+3. **Model Evaluation**:
+   - On imbalanced datasets (fraud, churn), accuracy is misleading—use **Precision-Recall AUC** and **F1** matched to business false-positive vs false-negative costs.`,
+        suggestedChips: [
+          'Precision vs Recall trade-off question',
+          'How to prevent data leakage in pipelines?',
+          'Practice STAR behavioral response'
+        ]
+      };
+    }
+  },
+
+  interview: {
+    keywords: ['interview', 'question', 'technical round', 'hr', 'mock', 'coding round', 'behavioral', 'star'],
+    handler: (msg, context) => {
+      const role = context.targetRole || 'Software Engineer';
+      const gaps = context.missingSkills && context.missingSkills.length > 0
+        ? context.missingSkills.join(', ')
+        : 'Core Architecture & Edge-Case Testing';
+
+      return {
+        reply: `### Targeted Interview Prep for **${role}**
+
+1. **Priority Topics From Your Gap Profile (${gaps})**:
+   - **Question 1 (Concept & Trade-offs)**: *"Walk through a real scenario where ${gaps.split(',')[0]} solves a bottleneck—and when you would NOT use it."*
+   - **Question 2 (Edge-Case Debugging)**: *"How does your implementation handle empty inputs, null values, malformed parameters, or rate limits?"*
+   - **Question 3 (Complexity)**: State time and space complexity upfront before optimizing.
+
+2. **STAR Behavioral Framework**:
+   - **Situation & Task**: 2 crisp sentences setting the constraint.
+   - **Action**: Specific engineering decision *you* made (not just "we").
+   - **Result**: Measurable outcome (latency, accuracy, test coverage, or delivery speed).`,
+        suggestedChips: [
+          `Mock question on ${(context.missingSkills || ['JavaScript'])[0] || 'core concepts'}`,
+          'Explain JavaScript event loop order',
+          'Explain SQL LEFT JOIN vs WHERE filter'
+        ]
       };
     }
   },
 
   gap: {
-    keywords: ['gap', 'readiness', 'score', 'missing skill', 'weak skill', 'weakness'],
+    keywords: ['gap', 'readiness', 'score', 'missing', 'weak', 'roadmap', 'improve', 'bridge'],
     handler: (msg, context) => {
+      const role = context.targetRole || 'Target Role';
       const score = context.readinessScore !== undefined ? `${context.readinessScore}%` : 'calculated from trials';
-      const missing = (context.missingSkills || []).join(', ') || 'reviewing trials';
+      const missing = (context.missingSkills || []).join(', ') || 'none remaining';
       return {
-        reply: `Your current **Career Readiness Score** is **${score}** 📊.
+        reply: `### Closing Your **${role}** Gaps (Current Readiness: **${score}**)
 
-Key Gaps Identified:
-- **Priority Competencies**: ${missing}
-- **Action Plan**: Complete the weekly milestones on your personalized roadmap to systematically close these gaps. Each completed project directly boosts your readiness score!`,
-        suggestedChips: ['Start weekly roadmap', 'Take Career Trials', 'Simulate adding Docker']
+- **Highest-Leverage Gaps**: **${missing}**
+- **Fastest Path Forward**:
+  1. Complete the prerequisite-ordered milestones in your **Roadmap** tab (curated official docs + freeCodeCamp guides only).
+  2. Build the matched **Portfolio Project** to turn self-study into verifiable proof-of-work.
+  3. Retake the hands-on **Career Trials** without hints to boost your verified confidence score.`,
+        suggestedChips: [
+          `Top interview questions for ${role}`,
+          'Practice STAR behavioral response',
+          'How do recruiters evaluate portfolio repos?'
+        ]
       };
     }
   }
@@ -78,43 +137,49 @@ async function generateChatResponse(userMessage, context = {}) {
   const lowerMsg = msg.toLowerCase();
 
   const personalizedHeader = context.userName && context.userName !== 'Student'
-    ? `Hi **${context.userName}**! `
+    ? `Hi **${context.userName}** — `
     : '';
 
-  // 1. Try LLM Provider Chain if keys available
-  const prompt = `Student asked a career question: "${userMessage}".
-Student Context:
-- Target Role: ${context.targetRole || 'AI / Machine Learning Engineer'}
-- Current Readiness Score: ${context.readinessScore || 65}%
-- Diagnosed Skill Gaps: ${(context.missingSkills || ['Machine Learning', 'SQL']).join(', ')}
+  const hasAnyKey = Boolean(
+    (process.env.GROQ_API_KEY && process.env.GROQ_API_KEY.trim()) ||
+    (process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim() && process.env.GEMINI_API_KEY !== 'your_gemini_api_key_here') ||
+    (process.env.OPENROUTER_API_KEY && process.env.OPENROUTER_API_KEY.trim()) ||
+    process.env.OLLAMA_ENABLED
+  );
 
-Provide a direct, encouraging, highly structured response in clean Markdown with clear bullet points.
-Also provide 3 relevant follow-up prompt chips.
-Respond in JSON with schema:
+  if (hasAnyKey) {
+    const prompt = `Student asked a career/interview question: "${userMessage}".
+Student Context:
+- Target Role: ${context.targetRole || 'Software Engineer'}
+- Current Readiness Score: ${context.readinessScore || 60}%
+- Diagnosed Skill Gaps: ${(context.missingSkills || []).join(', ') || 'General Foundations'}
+
+Provide a direct, structured response in Markdown with bullet points, plus 3 short follow-up prompt chips.
+Respond in JSON:
 {
   "reply": "string (markdown)",
   "suggestedChips": [ "string", "string", "string" ]
 }`;
 
-  try {
-    const aiResponse = await generateJson({
-      task: 'chat_response',
-      prompt,
-      systemPrompt: 'You are an intelligent Career Mentor and Technical Coach. Return structured JSON with helpful advice.'
-    });
+    try {
+      const aiResponse = await generateJson({
+        task: 'chat_response',
+        prompt,
+        systemPrompt: 'You are an expert technical career & interview coach. Return structured JSON.'
+      });
 
-    if (aiResponse && aiResponse.reply) {
-      return {
-        reply: `${personalizedHeader}${aiResponse.reply}`,
-        suggestedChips: aiResponse.suggestedChips || ['Give me 4-week roadmap', 'How to bridge gaps?', 'Take Career Trials']
-      };
+      if (aiResponse && aiResponse.reply) {
+        return {
+          reply: `${personalizedHeader}${aiResponse.reply}`,
+          suggestedChips: aiResponse.suggestedChips || ['Practice interview questions', 'How to bridge my gaps?']
+        };
+      }
+    } catch (err) {
+      console.warn('AI chat fell back to domain KB:', err.message);
     }
-  } catch (err) {
-    console.warn('AI chat generation fell back to semantic KB:', err.message);
   }
 
-  // 2. Offline Semantic Knowledge Base fallback
-  for (const [key, category] of Object.entries(KNOWLEDGE_BASE)) {
+  for (const category of Object.values(KNOWLEDGE_BASE)) {
     if (category.keywords.some(kw => lowerMsg.includes(kw))) {
       const res = category.handler(msg, context);
       return {
@@ -124,20 +189,18 @@ Respond in JSON with schema:
     }
   }
 
-  // 3. General intelligent mentor default
+  const role = context.targetRole || 'Software Engineer';
+  const gaps = (context.missingSkills || []).slice(0, 3).join(', ') || 'core fundamentals';
   return {
-    reply: `${personalizedHeader}That is an important question regarding **${msg.replace(/[?.,!]/g, '')}**!
+    reply: `${personalizedHeader}great question on **${msg.replace(/[?.,!]/g, '')}** for your **${role}** path!
 
-Here is how to approach this strategically:
-1. **Focus on Proof of Work**: Recruiters and engineering hiring managers evaluate hands-on trial results and deployed projects far above self-reported claims.
-2. **Close Blocker Gaps First**: Check your **Skill Gap Analysis** tab to see which skills carry the highest weight in your target role.
-3. **Pace Your Learning**: Use the **Time-Fitted Roadmap** to track weekly hours and avoid burn-out.
-
-Would you like to simulate your readiness boost or practice technical interview questions?`,
+1. **Tie Back to Fundamentals**: Hiring loops for **${role}** test how clearly you reason about edge cases, state/data flow, and trade-offs—especially around **${gaps}**.
+2. **Demonstrate Proof-of-Work**: Pair each roadmap skill with a small runnable repo containing clear setup steps and tests.
+3. **Practice Under Constraints**: Re-run the timed **Career Trials** with 0 hints to sharpen diagnostic speed.`,
     suggestedChips: [
-      'Top technical interview questions',
-      'What-if career simulation',
-      'View my roadmap'
+      `Give me interview questions for ${role}`,
+      'How to close my remaining skill gaps?',
+      'Practice STAR behavioral response'
     ]
   };
 }

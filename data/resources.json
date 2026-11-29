@@ -110,5 +110,26 @@
     "courseUrl": "https://www.freecodecamp.org/news/the-docker-handbook/",
     "estimatedHours": 20,
     "provider": "Docker Inc & freeCodeCamp"
+  },
+  "TypeScript": {
+    "title": "TypeScript Handbook & Static Type Systems for JS",
+    "docsUrl": "https://www.typescriptlang.org/docs/",
+    "courseUrl": "https://www.freecodecamp.org/news/learn-typescript-beginners-guide/",
+    "estimatedHours": 25,
+    "provider": "Microsoft TypeScript & freeCodeCamp"
+  },
+  "Tailwind CSS": {
+    "title": "Utility-First Responsive Design with Tailwind CSS",
+    "docsUrl": "https://tailwindcss.com/docs",
+    "courseUrl": "https://www.freecodecamp.org/news/learn-tailwind-css/",
+    "estimatedHours": 15,
+    "provider": "Tailwind Labs & freeCodeCamp"
+  },
+  "PyTorch": {
+    "title": "Deep Learning Tensors & Autograd with PyTorch",
+    "docsUrl": "https://pytorch.org/tutorials/",
+    "courseUrl": "https://www.freecodecamp.org/news/pytorch-full-course/",
+    "estimatedHours": 35,
+    "provider": "PyTorch Foundation & freeCodeCamp"
   }
 }

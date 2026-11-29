@@ -1,19 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import {
-  LayoutDashboard,
   TrendingUp,
-  Award,
-  Clock,
   RefreshCw,
   MessageSquare,
-  CheckCircle2,
   Smile,
   Meh,
   Frown,
   Loader2,
   ArrowRight,
-  Target,
-  Sparkles
+  CheckCircle2,
+  XCircle
 } from 'lucide-react';
 import {
   AreaChart,
@@ -51,199 +47,214 @@ export default function DashboardPage({ onRetakeTrials, onOpenCoach, onNavigateS
 
   if (loading) {
     return (
-      <div className="min-h-96 flex flex-col items-center justify-center gap-3">
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
         <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-        <p className="text-xs text-slate-500 font-medium">Aggregating real-time progress metrics...</p>
+        <p className="text-sm text-slate-600 font-medium">Aggregating live readiness metrics...</p>
       </div>
     );
   }
 
   const stats = data?.stats || {};
+  const profile = data?.profile || {};
+  const recentAttempts = data?.recentAttempts || [];
+
   const chartPoints = (data?.chartData?.labels || []).map((lbl, idx) => ({
     stage: lbl,
-    readiness: data?.chartData?.readinessScores?.[idx] || 50,
-    accuracy: data?.chartData?.trialAccuracySeries?.[idx] || 70
+    readiness: data?.chartData?.readinessScores?.[idx] ?? 0
   }));
 
-  const energy = stats.energyStats || { fun: 4, okay: 2, draining: 0 };
+  const energy = stats.energyStats || { fun: 0, okay: 0, draining: 0 };
 
   return (
-    <div className="max-w-5xl mx-auto py-8 sm:py-10 px-4 animate-in fade-in duration-300 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-in fade-in duration-300 space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">
-            <LayoutDashboard className="w-3.5 h-3.5 text-blue-600" />
-            <span>Stage 7: Live Career Readiness Dashboard</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1.5">
-            Performance & Progress Overview
+          <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+            Step 7 of 7 • Live Readiness & Progress Dashboard
+          </span>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-1">
+            {profile.name ? `${profile.name}’s` : 'Student'} Career Command Center
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Continuously tracking trial evidence, milestone task execution, and verified readiness.
+          <p className="text-sm sm:text-base text-slate-600 mt-1">
+            Target Role: <strong className="text-slate-900">{stats.targetRoleTitle || 'Software Engineer'}</strong> • Top Fit Track: <strong className="text-blue-700">{stats.topCareerTrack || 'Web'}</strong>
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={onRetakeTrials}
-            className="flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 px-3.5 py-2 rounded-xl transition-colors shadow-2xs"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 px-4 py-2.5 rounded-xl transition-colors shadow-2xs"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Retake Trials</span>
+            <RefreshCw className="w-4 h-4 text-blue-600" />
+            <span>Retake or Add Trials</span>
           </button>
           <button
             onClick={onOpenCoach}
-            className="flex items-center gap-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-xl transition-colors shadow-md shadow-blue-500/20"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 px-4 py-2.5 rounded-xl transition-colors shadow-sm"
           >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Interview Coach</span>
+            <MessageSquare className="w-4 h-4" />
+            <span>Practice Mock Interview</span>
           </button>
         </div>
       </div>
 
       {/* Top 4 Metric Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Readiness Score */}
-        <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs flex items-center justify-between">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Readiness</span>
-            <div className="text-2xl font-black text-slate-900 mt-1">
-              {stats.readinessScore || 70}%
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Readiness Score</span>
+            <div className="text-3xl font-extrabold text-slate-900 mt-1">
+              {stats.readinessScore ?? 0}%
             </div>
-            <span className="text-[10px] text-emerald-600 font-bold">{stats.readinessLevel}</span>
+            <span className="text-xs text-blue-600 font-semibold">{stats.readinessLevel}</span>
           </div>
-          <ReadinessRing score={stats.readinessScore || 70} size={58} strokeWidth={6} label="" />
+          <ReadinessRing score={stats.readinessScore ?? 0} size={64} strokeWidth={7} label="" />
         </div>
 
-        {/* Gap Reduction */}
-        <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Gap Reduction</span>
-          <div className="text-2xl font-black text-blue-600">
-            {stats.skillGapReduction || '45%'}
+        <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs space-y-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Trials Passed</span>
+          <div className="text-3xl font-extrabold text-indigo-600">
+            {stats.passedTrialsCount ?? 0} / {stats.totalTrialsTaken ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500 font-medium">From milestone completions</span>
-        </div>
-
-        {/* Trial Accuracy */}
-        <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Trial Accuracy</span>
-          <div className="text-2xl font-black text-indigo-600">
-            {stats.trialAccuracy || '83%'}
-          </div>
-          <span className="text-[10px] text-slate-500 font-medium">
-            {stats.passedTrialsCount || 5} of {stats.totalTrialsTaken || 6} validated
+          <span className="text-xs text-slate-500 font-medium">
+            Diagnostic Accuracy: <strong className="text-slate-800">{stats.trialAccuracy || '0%'}</strong>
           </span>
         </div>
 
-        {/* Roadmap Tasks */}
-        <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Roadmap Tasks</span>
-          <div className="text-2xl font-black text-emerald-600">
-            {stats.roadmapProgressPercentage || 0}%
+        <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs space-y-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Roadmap Progress</span>
+          <div className="text-3xl font-extrabold text-emerald-600">
+            {stats.roadmapProgressPercentage ?? 0}%
           </div>
-          <span className="text-[10px] text-slate-500 font-medium">
-            {stats.completedTasksCount || 0}/{stats.totalTasksCount || 0} completed
+          <span className="text-xs text-slate-500 font-medium">
+            {stats.completedTasksCount ?? 0} of {stats.totalTasksCount ?? 0} tasks checked
+          </span>
+        </div>
+
+        <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs space-y-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Time to Ready</span>
+          <div className="text-2xl font-extrabold text-slate-900 pt-1">
+            {stats.estimatedTimeToJobReadiness || '4 - 8 Weeks'}
+          </div>
+          <span className="text-xs text-slate-500 font-medium">
+            Gap reduction: <strong className="text-emerald-700">{stats.skillGapReduction || '0%'}</strong>
           </span>
         </div>
       </div>
 
-      {/* Readiness Growth Timeline Chart */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-blue-600" />
-            <span>Readiness Evolution Trajectory</span>
-          </h3>
-          <span className="text-[11px] font-semibold text-slate-400">
-            Evidence-Based Model
-          </span>
-        </div>
+      {/* Main Grid: Trajectory Chart + Energy & Recent Attempts */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Trajectory Chart (7 cols) */}
+        <div className="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <TrendingUp className="w-4.5 h-4.5 text-blue-600" />
+                <span>Readiness Progression Curve</span>
+              </h3>
+              <p className="text-xs text-slate-500">From self-reported baseline to trial-verified & capstone readiness</p>
+            </div>
+          </div>
 
-        <div className="w-full h-64 pt-2">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chartPoints} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <defs>
-                <linearGradient id="readinessGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#2563eb" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#2563eb" stopOpacity={0.0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-              <XAxis dataKey="stage" tick={{ fill: '#64748b', fontSize: 10 }} />
-              <YAxis domain={[0, 100]} tick={{ fill: '#94a3b8', fontSize: 10 }} />
-              <Tooltip
-                contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', color: '#fff', fontSize: '12px' }}
-                formatter={(val, name) => [`${val}%`, name === 'readiness' ? 'Readiness Score' : 'Accuracy']}
-              />
-              <Area
-                type="monotone"
-                dataKey="readiness"
-                stroke="#2563eb"
-                strokeWidth={3}
-                fillOpacity={1}
-                fill="url(#readinessGrad)"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      {/* Energy & Sentiment Breakdown Row */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs space-y-4">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Intrinsic Energy & Sentiment Distribution
-          </h4>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Career trials measure not just if you can solve a problem, but whether you intrinsically enjoy the work:
-          </p>
-          <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
-              <Smile className="w-5 h-5 text-emerald-600 mx-auto" />
-              <div className="text-xl font-black text-emerald-800 mt-1">{energy.fun}</div>
-              <span className="text-[10px] font-bold text-emerald-700">Fun 😊</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-blue-50 border border-blue-100">
-              <Meh className="w-5 h-5 text-blue-600 mx-auto" />
-              <div className="text-xl font-black text-blue-800 mt-1">{energy.okay}</div>
-              <span className="text-[10px] font-bold text-blue-700">Okay 😐</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-100">
-              <Frown className="w-5 h-5 text-rose-600 mx-auto" />
-              <div className="text-xl font-black text-rose-800 mt-1">{energy.draining}</div>
-              <span className="text-[10px] font-bold text-rose-700">Draining 😫</span>
-            </div>
+          <div className="w-full h-72 pt-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={chartPoints} margin={{ top: 10, right: 16, left: -16, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="readinessGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#2563eb" stopOpacity={0.28} />
+                    <stop offset="95%" stopColor="#2563eb" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="stage" tick={{ fill: '#475569', fontSize: 11 }} />
+                <YAxis domain={[0, 100]} tick={{ fill: '#64748b', fontSize: 11 }} />
+                <Tooltip
+                  contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '10px', color: '#fff', fontSize: '12px' }}
+                  formatter={(val) => [`${val}%`, 'Readiness Score']}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="readiness"
+                  stroke="#2563eb"
+                  strokeWidth={3}
+                  fillOpacity={1}
+                  fill="url(#readinessGrad)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Quick Stage Shortcuts */}
-        <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs space-y-3">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Assessment Navigation
-          </h4>
-          <div className="space-y-2">
-            <button
-              onClick={() => onNavigateStep(3)}
-              className="w-full text-left p-3.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 flex items-center justify-between text-xs font-semibold text-slate-800 transition-all"
-            >
-              <span>View Fit Reveal Details & Factor Scores</span>
-              <ArrowRight className="w-3.5 h-3.5 text-blue-600" />
-            </button>
-            <button
-              onClick={() => onNavigateStep(4)}
-              className="w-full text-left p-3.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 flex items-center justify-between text-xs font-semibold text-slate-800 transition-all"
-            >
-              <span>Open What-If Simulator & Skill Gaps</span>
-              <ArrowRight className="w-3.5 h-3.5 text-blue-600" />
-            </button>
-            <button
-              onClick={() => onNavigateStep(5)}
-              className="w-full text-left p-3.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 flex items-center justify-between text-xs font-semibold text-slate-800 transition-all"
-            >
-              <span>Toggle Weekly Roadmap Tasks</span>
-              <ArrowRight className="w-3.5 h-3.5 text-blue-600" />
-            </button>
+        {/* Right Column: Energy Distribution + Recent Trial Log (5 cols) */}
+        <div className="lg:col-span-5 space-y-6">
+          {/* Energy Distribution */}
+          <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
+            <div>
+              <h4 className="text-base font-bold text-slate-900">Intrinsic Energy Log</h4>
+              <p className="text-xs text-slate-500">How solving hands-on tasks actually felt to you</p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <Smile className="w-5 h-5 text-emerald-600 mx-auto" />
+                <div className="text-2xl font-extrabold text-emerald-800 mt-1">{energy.fun}</div>
+                <span className="text-xs font-bold text-emerald-700">Energizing</span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200">
+                <Meh className="w-5 h-5 text-blue-600 mx-auto" />
+                <div className="text-2xl font-extrabold text-blue-800 mt-1">{energy.okay}</div>
+                <span className="text-xs font-bold text-blue-700">Okay</span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
+                <Frown className="w-5 h-5 text-rose-600 mx-auto" />
+                <div className="text-2xl font-extrabold text-rose-800 mt-1">{energy.draining}</div>
+                <span className="text-xs font-bold text-rose-700">Draining</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Recent Trial Telemetry */}
+          <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="text-base font-bold text-slate-900">Completed Trial Evidence</h4>
+              <button
+                onClick={() => onNavigateStep(2)}
+                className="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-1"
+              >
+                <span>Open Trials Lab</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {recentAttempts.length === 0 ? (
+              <p className="text-sm text-slate-500 py-2">
+                No trials completed in this session yet. Take a 2-minute trial to populate verified skill evidence!
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {recentAttempts.map(att => (
+                  <div key={att.trialId} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {att.isCorrect ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      ) : (
+                        <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                      )}
+                      <div className="truncate">
+                        <div className="font-bold text-slate-900 truncate">{att.trialTitle}</div>
+                        <div className="text-slate-500">
+                          {att.careerTrack} • {att.timeSpentSec}s • {att.hintsUsed} hints
+                        </div>
+                      </div>
+                    </div>
+                    <span className="font-semibold capitalize px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 shrink-0 ml-2">
+                      {att.energyRating}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
