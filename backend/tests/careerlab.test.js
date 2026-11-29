@@ -280,3 +280,45 @@ test('7. Resilient LLM Fallback Chain with ZERO Keys', async () => {
   });
   assert.strictEqual(fallbackResult.topCareerTrack, 'Web');
 });
+
+test('8. Vercel Serverless Entrypoint & Stateless JWT Cold-Start Hydration', async () => {
+  const vercelApp = require('../../api/index');
+  assert.strictEqual(typeof vercelApp, 'function');
+
+  const server = await new Promise(resolve => {
+    const s = vercelApp.listen(0, '127.0.0.1', () => resolve(s));
+  });
+  const { port } = server.address();
+
+  try {
+    // 1. Save custom profile and obtain stateless JWT with profileSnapshot
+    const saved = await requestJson(port, 'POST', '/api/profile/save', {
+      name: 'Vercel Student',
+      degree: 'B.Tech CS',
+      year: '4th Year',
+      preferredTrack: 'Data',
+      targetRoleId: 'data-scientist',
+      selfReportedSkills: ['Python', 'SQL'],
+      resetSession: true
+    });
+    assert.strictEqual(saved.status, 200);
+    const token = saved.body.token;
+    const uid = saved.body.user.id;
+
+    // 2. Simulate serverless cold start by wiping user & profile from local store
+    const { db } = require('../config/db');
+    db.remove('profiles', { userId: uid });
+    db.remove('users', { id: uid });
+    assert.strictEqual(db.findOne('profiles', { userId: uid }), null);
+
+    // 3. Subsequent authenticated request must automatically re-hydrate profile from JWT!
+    const meRes = await requestJson(port, 'GET', '/api/profile/me', null, token);
+    assert.strictEqual(meRes.status, 200);
+    assert.strictEqual(meRes.body.profile.name, 'Vercel Student');
+    assert.strictEqual(meRes.body.profile.preferredTrack, 'Data');
+    assert.strictEqual(meRes.body.profile.targetRoleId, 'data-scientist');
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    await require('../scripts/seed').seed();
+  }
+});

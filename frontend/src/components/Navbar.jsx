@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { MessageSquare, UserCheck, Flame, Check, Menu, X, Compass } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { UserCheck, Flame, Check, Menu, X, Compass } from 'lucide-react';
+import CoachMascot from './CoachMascot';
 
 const NAV_LINKS = [
   { id: 0, label: 'Home' },
@@ -29,14 +31,16 @@ export default function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90">
+    <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 shadow-2xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand */}
-        <button
+        <motion.button
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
           onClick={() => onSelectStep(0)}
           className="flex items-center gap-2.5 text-left group shrink-0"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/25">
             <Flame className="w-4.5 h-4.5 fill-white" />
           </div>
           <div>
@@ -49,23 +53,28 @@ export default function Navbar({
               Try before you choose
             </p>
           </div>
-        </button>
+        </motion.button>
 
-        {/* Desktop Primary Website Navigation */}
-        <nav className="hidden lg:flex items-center gap-0.5 bg-slate-100/80 p-1 rounded-xl border border-slate-200/70">
+        {/* Desktop Primary Navigation with Animated Sliding Pill */}
+        <nav className="hidden lg:flex items-center gap-0.5 bg-slate-100/85 p-1 rounded-xl border border-slate-200/70">
           {NAV_LINKS.map(link => {
             const active = currentStep === link.id || (link.id === 4 && currentStep === 3);
             return (
               <button
                 key={link.id}
                 onClick={() => onSelectStep(link.id)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-                  active
-                    ? 'bg-white text-blue-700 shadow-2xs border border-slate-200/80'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                  active ? 'text-blue-700' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {link.label}
+                {active && (
+                  <motion.span
+                    layoutId="topNavActivePill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 bg-white rounded-lg shadow-2xs border border-slate-200/80"
+                  />
+                )}
+                <span className="relative z-10">{link.label}</span>
               </button>
             );
           })}
@@ -74,19 +83,21 @@ export default function Navbar({
         {/* Right Controls */}
         <div className="flex items-center gap-2.5 shrink-0">
           {activeTrack && (
-            <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
+            <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs">
               <Compass className="w-3.5 h-3.5 text-blue-600" />
-              <span>{activeTrack === 'Explore' ? 'Exploring All Tracks' : `${activeTrack} Track`}</span>
+              <span>{activeTrack === 'Explore' ? 'Exploring All' : `${activeTrack} Track`}</span>
             </span>
           )}
 
           {/* Load Demo Student */}
-          <button
+          <motion.button
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
             onClick={handleDemoClick}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
               demoLoadedRecently
                 ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                : 'bg-blue-50 hover:bg-blue-100/80 border-blue-200 text-blue-700'
+                : 'bg-blue-50/90 hover:bg-blue-100/80 border-blue-200 text-blue-700'
             }`}
             title="Loads Arjun Mehta (B.Tech CS 2nd Year, AI + Problem Solving, Python + Maths, Goal: Not sure)"
           >
@@ -98,16 +109,19 @@ export default function Navbar({
             <span className="hidden sm:inline">
               {demoLoadedRecently ? 'Demo Active!' : 'Demo Student'}
             </span>
-          </button>
+          </motion.button>
 
-          {/* AI Interview Coach */}
-          <button
+          {/* Friendly Animated Lumi Companion Button */}
+          <motion.button
+            whileHover={{ scale: 1.03, y: -1 }}
+            whileTap={{ scale: 0.97 }}
             onClick={onOpenCoach}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition-colors shadow-2xs"
+            className="flex items-center gap-2 pl-1.5 pr-3 py-1 bg-gradient-to-r from-indigo-50 via-white to-violet-50 hover:from-indigo-100/80 hover:to-violet-100/80 text-slate-800 rounded-full text-xs font-bold border border-indigo-200/90 shadow-2xs transition-colors"
+            title="Chat with Lumi — Your Friendly Career & Interview Guide"
           >
-            <MessageSquare className="w-3.5 h-3.5 text-blue-400" />
-            <span className="hidden sm:inline">AI Coach</span>
-          </button>
+            <CoachMascot size={28} />
+            <span className="hidden sm:inline text-indigo-950">Ask Lumi</span>
+          </motion.button>
 
           {/* Current Student Pill */}
           {currentUser && (
@@ -141,26 +155,33 @@ export default function Navbar({
       </div>
 
       {/* Mobile Nav Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-3 flex flex-wrap gap-1.5">
-          {NAV_LINKS.map(link => (
-            <button
-              key={link.id}
-              onClick={() => {
-                onSelectStep(link.id);
-                setMobileMenuOpen(false);
-              }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
-                currentStep === link.id
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-slate-100 text-slate-700'
-              }`}
-            >
-              {link.label}
-            </button>
-          ))}
-        </div>
-      )}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="lg:hidden overflow-hidden border-t border-slate-200 bg-white/95 px-4 py-3 flex flex-wrap gap-1.5"
+          >
+            {NAV_LINKS.map(link => (
+              <button
+                key={link.id}
+                onClick={() => {
+                  onSelectStep(link.id);
+                  setMobileMenuOpen(false);
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
+                  currentStep === link.id
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-slate-100 text-slate-700'
+                }`}
+              >
+                {link.label}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

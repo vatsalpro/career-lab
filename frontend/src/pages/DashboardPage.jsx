@@ -21,6 +21,7 @@ import {
   ResponsiveContainer
 } from 'recharts';
 import ReadinessRing from '../components/ReadinessRing';
+import CoachMascot from '../components/CoachMascot';
 import { api } from '../lib/api';
 
 export default function DashboardPage({ onRetakeTrials, onOpenCoach, onNavigateStep }) {
@@ -91,10 +92,10 @@ export default function DashboardPage({ onRetakeTrials, onOpenCoach, onNavigateS
           </button>
           <button
             onClick={onOpenCoach}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 px-4 py-2.5 rounded-xl transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-900 bg-gradient-to-r from-indigo-50 via-white to-violet-50 hover:from-indigo-100 hover:to-violet-100 border border-indigo-200 pl-2 pr-4 py-1.5 rounded-full transition-all shadow-2xs"
           >
-            <MessageSquare className="w-4 h-4" />
-            <span>Practice Mock Interview</span>
+            <CoachMascot size={26} interactive={false} />
+            <span>Practice Interview with Lumi</span>
           </button>
         </div>
       </div>

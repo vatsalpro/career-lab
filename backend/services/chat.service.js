@@ -137,7 +137,7 @@ async function generateChatResponse(userMessage, context = {}) {
   const lowerMsg = msg.toLowerCase();
 
   const personalizedHeader = context.userName && context.userName !== 'Student'
-    ? `Hi **${context.userName}** — `
+    ? `Hi **${context.userName}**! 👋\n\n`
     : '';
 
   const hasAnyKey = Boolean(

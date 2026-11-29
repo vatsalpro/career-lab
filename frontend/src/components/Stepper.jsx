@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Check, Compass, Target, Trophy, Map, FolderGit2, LayoutDashboard, Cpu } from 'lucide-react';
 
 export const WORKFLOW_STEPS = [
@@ -15,7 +16,7 @@ export default function Stepper({ currentStep, onSelectStep }) {
   if (currentStep === 0) return null;
 
   return (
-    <div className="w-full bg-slate-100/80 border-b border-slate-200/80 py-2 px-4 sm:px-6 lg:px-8">
+    <div className="relative z-20 w-full bg-white/70 backdrop-blur-md border-b border-slate-200/75 py-2 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto flex items-center justify-between overflow-x-auto gap-1.5 no-scrollbar">
         {WORKFLOW_STEPS.map((step, idx) => {
           const isDone = currentStep > step.id;
@@ -25,22 +26,31 @@ export default function Stepper({ currentStep, onSelectStep }) {
             <React.Fragment key={step.id}>
               <button
                 onClick={() => onSelectStep(step.id)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+                className={`relative flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
                   isCurrent
-                    ? 'bg-blue-600 text-white shadow-2xs'
+                    ? 'text-white'
                     : isDone
-                    ? 'bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50'
-                    : 'text-slate-500 hover:text-slate-900 hover:bg-white/70'
+                    ? 'bg-emerald-50/80 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100/70'
+                    : 'text-slate-500 hover:text-slate-900 hover:bg-white/80'
                 }`}
               >
-                {isDone && <Check className="w-3.5 h-3.5 text-emerald-600 stroke-[2.5]" />}
-                <span className="hidden sm:inline">{step.title}</span>
-                <span className="sm:hidden">{step.shortTitle}</span>
+                {isCurrent && (
+                  <motion.span
+                    layoutId="workflowStepPill"
+                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 shadow-xs"
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-1.5">
+                  {isDone && <Check className="w-3.5 h-3.5 text-emerald-600 stroke-[2.5]" />}
+                  <span className="hidden sm:inline">{step.title}</span>
+                  <span className="sm:hidden">{step.shortTitle}</span>
+                </span>
               </button>
 
               {idx < WORKFLOW_STEPS.length - 1 && (
-                <div className={`hidden xl:block flex-1 h-px min-w-3 ${
-                  isDone ? 'bg-emerald-300' : 'bg-slate-300/70'
+                <div className={`hidden xl:block flex-1 h-px min-w-3 transition-colors duration-300 ${
+                  isDone ? 'bg-emerald-300' : 'bg-slate-200'
                 }`} />
               )}
             </React.Fragment>

@@ -4,11 +4,20 @@ const crypto = require('crypto');
 const https = require('https');
 const http = require('http');
 
-const CACHE_DIR = path.join(__dirname, '..', 'data', 'llm_cache');
+const os = require('os');
+
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.SERVERLESS);
+const CACHE_DIR = IS_SERVERLESS
+  ? path.join(os.tmpdir(), 'careerlab_llm_cache')
+  : path.join(__dirname, '..', 'data', 'llm_cache');
 const FALLBACKS_DIR = path.join(__dirname, '..', '..', 'data', 'fallbacks');
 
-if (!fs.existsSync(CACHE_DIR)) {
-  fs.mkdirSync(CACHE_DIR, { recursive: true });
+try {
+  if (!fs.existsSync(CACHE_DIR)) {
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+  }
+} catch (e) {
+  // Read-only filesystem safe
 }
 
 function sleep(ms) {

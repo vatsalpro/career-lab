@@ -168,6 +168,31 @@ exports.saveProfile = (req, res) => {
     const savedProfile = db.upsert('profiles', { userId }, profileData);
     const skillModel = computeStudentSkillModel(userId);
 
+    // Sign stateless profileSnapshot into JWT so serverless cold starts preserve custom profiles
+    token = jwt.sign(
+      {
+        userId: userRecord.id,
+        email: userRecord.email || `${userRecord.id}@careerlab.local`,
+        name: userRecord.name,
+        profileSnapshot: {
+          name: profileData.name,
+          degree: profileData.degree,
+          year: profileData.year,
+          branch: profileData.branch,
+          interests: profileData.interests,
+          selfReportedSkills: profileData.selfReportedSkills,
+          preferredTrack: profileData.preferredTrack,
+          firstTrackOrder: profileData.firstTrackOrder,
+          targetRoleId: profileData.targetRoleId,
+          careerGoal: profileData.careerGoal,
+          hoursPerWeek: profileData.hoursPerWeek,
+          targetWeeks: profileData.targetWeeks
+        }
+      },
+      JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
     return res.json({
       success: true,
       message: 'Student profile saved!',

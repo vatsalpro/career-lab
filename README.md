@@ -151,6 +151,12 @@ OLLAMA_BASE_URL=http://localhost:11434
 ```
 *Note: The platform is fully operational with ZERO API keys using verified fallback stores.*
 
+### Deploy to Vercel
+This repository is pre-configured for Vercel (`vercel.json` + serverless `api/index.js` + `/tmp` ephemeral storage & stateless JWT session hydration):
+1. Push `careerlab` to a GitHub repository.
+2. Import the repository into [Vercel](https://vercel.com/new) (keep Root Directory as `./` — `vercel.json` automatically builds `frontend/dist` and routes `/api/*` to `api/index.js`).
+3. *(Optional)* Add `JWT_SECRET`, `GROQ_API_KEY`, or `GEMINI_API_KEY` in Vercel Environment Variables, or deploy immediately with zero keys.
+
 ---
 
 ## 7. Open-Source Attribution & Credits
