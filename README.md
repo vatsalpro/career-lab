@@ -1,7 +1,8 @@
 # CareerLab — "Try Before You Choose"
 ### Evidence-First AI Career Discovery, Skill-Gap Diagnostics, Time-Fitted Roadmaps & Live Interview Coaching
 
-> 🎥 **Screen-Recording Demo Video (3-Min MVP Walkthrough):** **[Watch Demo Video Here (Replace with Unlisted YouTube / Loom Link Before Final Submission)](https://youtu.be/your-demo-video-link)**
+> 🎥 **Screen-Recording Demo Video (MP4):** **[Watch Demo Video on Google Drive](https://drive.google.com/file/d/1frWGp72dsJOWiV6voITvqtMsRTlKpTIX/view?usp=sharing)**
+> 📊 **Project Presentation Deck (`CareerLab.pptx`):** **[Download / View in Repo (`docs/CareerLab.pptx`)](./docs/CareerLab.pptx)** • **[Full Demo + PPT Google Drive Folder](https://drive.google.com/drive/folders/1wdtAQLN3zpdkwAlJfUV2X8Qq_YTl526l?usp=sharing)**
 
 [![Node.js](https://img.shields.io/badge/Backend-Node.js%20%2B%20Express%205-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React 19](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite%208-61DAFB?logo=react&logoColor=black)](https://react.dev/)
@@ -67,11 +68,13 @@ Built specifically for the **UnsaidTalks "AI-Powered Career Development Platform
 
 ## 3. System Architecture & Diagrams
 
-### 3.1 Full-Stack & Serverless Architecture
+### 3.1 Full-Stack & Vercel Multi-Service Architecture
 
 ```mermaid
 flowchart TB
-    subgraph Client["Frontend SPA (React 19 + Vite 8 + Tailwind v4 + Framer Motion)"]
+    Router["Vercel Edge Router (vercel.json rewrites)"]
+
+    subgraph FrontendSvc["Service: frontend (root: frontend/ | Vite + React 19 + Tailwind v4)"]
         Landing["Step 0: SaaS Welcome & Track Explorer"]
         Onboard["Step 1: Profile, Role & Schedule Setup"]
         TrialsUI["Step 2: 6 Career Trials (MCQ + Code Editor + Hints + Energy)"]
@@ -83,7 +86,7 @@ flowchart TB
         LumiUI["Lumi AI Drawer (Animated SVG Mascot + Multi-Turn Markdown/Code)"]
     end
 
-    subgraph APIGateway["Backend & Vercel Serverless Layer (Express 5 + api/index.js)"]
+    subgraph BackendSvc["Service: backend (root: backend/ | Express 5 Server | entrypoint: server.js)"]
         AuthMW["Stateless JWT Auth & Cold-Start Session Hydrator"]
         TrialCtrl["Trials Controller & Isolated Child-Process Sandboxes (JS / Python)"]
         GapCtrl["Skill Gap & What-If Simulation Controller"]
@@ -108,11 +111,14 @@ flowchart TB
         FallbackCache["5. SHA-256 Disk Cache + Verified Fallback JSON (Zero-Key Safe)"]
     end
 
-    subgraph DataLayer["Curated Ontology & Persistence (backend/data/)"]
+    subgraph DataLayer["Self-Contained Ontology & Persistence (backend/data/)"]
         Ontology["roles.json • skills_graph.json • trials.json • resources.json • projects.json"]
-        Store["JSON Store (backend/data/db.json locally | /tmp/careerlab-db.json on Vercel)"]
+        Store["JSON Store (backend/data/db.json locally | /tmp/careerlab_data on Vercel)"]
     end
 
+    Router -->|"/api/(.*)"| AuthMW
+    Router -->|"/(.*)"| FrontendSvc
+    FrontendSvc -->|"Relative /api/* fetches"| Router
     Landing & Onboard & TrialsUI & FitUI & GapUI & RoadmapUI & ProjectsUI & DashUI --> AuthMW
     LumiUI --> ChatCtrl
     AuthMW --> TrialCtrl & GapCtrl & RoadCtrl & ProgCtrl & ChatCtrl
@@ -129,7 +135,7 @@ flowchart TB
     Ollama -->|Offline| FallbackCache
 
     CoreEngines --> Ontology
-    APIGateway --> Store
+    BackendSvc --> Store
 ```
 
 ---
@@ -343,15 +349,23 @@ Open **`http://localhost:5173`** in your browser!
 
 ---
 
-## 9. Deploying to Vercel
+## 9. Deploying to Vercel (Multi-Service Project)
 
-CareerLab is pre-configured for zero-config serverless deployment on Vercel via [`vercel.json`](./vercel.json) and [`api/index.js`](./api/index.js):
-1. Import **`vatsalpro/career-lab`** in [Vercel](https://vercel.com/new) (leave **Root Directory** as `./`).
+CareerLab is configured to deploy on **Vercel Services** (`vercel.json` at repo root) as two independent services under a single domain:
+- **`backend`** (`root: "backend"`, `framework: "express"`, `entrypoint: "server.js"`) — handles all `/api/(.*)` endpoints with self-contained catalog data in `backend/data/` and stateless JWT session hydration.
+- **`frontend`** (`root: "frontend"`, `framework: "vite"`, `outputDirectory: "dist"`) — serves the React + Vite web app for `/(.*)`.
+
+```bash
+# Test both services together locally via Vercel CLI
+npx vercel dev
+```
+
+1. Import **`vatsalpro/career-lab`** in [Vercel](https://vercel.com/new) (keep **Root Directory** as `./` so Vercel reads root `vercel.json` and detects both services).
 2. *(Optional)* Add Environment Variables in Vercel Project Settings:
    - `JWT_SECRET` — any random string for signing session tokens
    - `GROQ_API_KEY` — free key from [console.groq.com](https://console.groq.com)
    - `GEMINI_API_KEY` — free key from [aistudio.google.com](https://aistudio.google.com)
-3. Click **Deploy** — Vercel builds `frontend/dist` and serves all `/api/*` endpoints serverlessly with stateless JWT profile hydration.
+3. Click **Deploy** — Vercel builds `frontend` and `backend` independently and routes `/api/*` → `backend` and `/*` → `frontend`.
 
 ---
 

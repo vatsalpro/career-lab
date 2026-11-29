@@ -1,13 +1,13 @@
 const fs = require('fs');
-const path = require('path');
 const jwt = require('jsonwebtoken');
 const { db } = require('../config/db');
+const { resolveDataPath } = require('../config/dataPaths');
 const { JWT_SECRET } = require('../middleware/auth.middleware');
 const { computeStudentSkillModel, getStudentSkillModel } = require('../services/skillModel.service');
 const { normalizeSkill } = require('../services/skillNormalizer.service');
 
-const PROJECTS_FILE = path.join(__dirname, '..', '..', 'data', 'projects.json');
-const ROLES_FILE = path.join(__dirname, '..', '..', 'data', 'roles.json');
+const PROJECTS_FILE = resolveDataPath('projects.json');
+const ROLES_FILE = resolveDataPath('roles.json');
 
 const TRACK_DEFAULT_ROLE = {
   'Web': 'frontend-developer',

@@ -5,12 +5,13 @@ const https = require('https');
 const http = require('http');
 
 const os = require('os');
+const { resolveDataPath } = require('../config/dataPaths');
 
 const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.SERVERLESS);
 const CACHE_DIR = IS_SERVERLESS
   ? path.join(os.tmpdir(), 'careerlab_llm_cache')
   : path.join(__dirname, '..', 'data', 'llm_cache');
-const FALLBACKS_DIR = path.join(__dirname, '..', '..', 'data', 'fallbacks');
+const FALLBACKS_DIR = resolveDataPath('fallbacks');
 
 try {
   if (!fs.existsSync(CACHE_DIR)) {

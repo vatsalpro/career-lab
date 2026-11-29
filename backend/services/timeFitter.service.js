@@ -1,10 +1,10 @@
 const fs = require('fs');
-const path = require('path');
+const { resolveDataPath } = require('../config/dataPaths');
 const { resolveSkillDependencies } = require('./dependencyResolver.service');
 const { normalizeSkill } = require('./skillNormalizer.service');
 
-const RESOURCES_FILE = path.join(__dirname, '..', '..', 'data', 'resources.json');
-const PROJECTS_FILE = path.join(__dirname, '..', '..', 'data', 'projects.json');
+const RESOURCES_FILE = resolveDataPath('resources.json');
+const PROJECTS_FILE = resolveDataPath('projects.json');
 
 let curatedResources = {};
 try {

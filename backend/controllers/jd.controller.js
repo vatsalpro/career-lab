@@ -1,7 +1,7 @@
 const fs = require('fs');
-const path = require('path');
+const { resolveDataPath } = require('../config/dataPaths');
 
-const ROLES_FILE = path.join(__dirname, '..', '..', 'data', 'roles.json');
+const ROLES_FILE = resolveDataPath('roles.json');
 
 function getRoles() {
   try {

@@ -1,0 +1,17 @@
+{
+  "gapRationale": "Your trial evidence proves foundational conceptual grasp, but target roles require demonstrable project implementation and deep error recovery.",
+  "primaryMissingCompetencies": [
+    {
+      "skill": "Machine Learning",
+      "priority": "Critical",
+      "advice": "Move from diagnostic theory into training scikit-learn classification pipelines with proper cross-validation."
+    },
+    {
+      "skill": "NumPy & Pandas",
+      "priority": "High",
+      "advice": "Build muscle memory for vectorized operations and multi-index DataFrame manipulation."
+    }
+  ],
+  "estimatedEffortWeeks": "6 - 8 Weeks",
+  "recommendedAction": "Follow the prerequisite-ordered weekly roadmap and build the Customer Churn Predictive Pipeline to close critical gaps."
+}

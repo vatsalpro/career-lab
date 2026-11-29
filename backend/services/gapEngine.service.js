@@ -1,9 +1,9 @@
 const { normalizeSkill, areSkillsEquivalent } = require('./skillNormalizer.service');
 const { getStudentSkillModel } = require('./skillModel.service');
+const { resolveDataPath } = require('../config/dataPaths');
 const fs = require('fs');
-const path = require('path');
 
-const ROLES_FILE = path.join(__dirname, '..', '..', 'data', 'roles.json');
+const ROLES_FILE = resolveDataPath('roles.json');
 
 function getRoleById(roleIdOrTitle) {
   try {

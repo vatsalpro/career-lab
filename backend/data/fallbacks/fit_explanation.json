@@ -1,0 +1,27 @@
+{
+  "summary": "Based on your hands-on trials across AI/ML, Data, and Web Development, you demonstrate strong analytical reasoning and natural affinity for data-driven problem solving.",
+  "topCareerTrack": "AI/ML",
+  "earlySignalDisclaimer": "Early Signal (6 mini-trials): Your scores reflect initial intuition and diagnostic problem-solving. Retake trials or complete recommended projects to continuously refine your signal.",
+  "trackFitHighlights": [
+    {
+      "track": "AI/ML",
+      "fitScore": 88,
+      "verdict": "Strong Natural Fit",
+      "reasoning": "High accuracy in diagnosing model overfitting dynamics and strong metric formulation capability."
+    },
+    {
+      "track": "Data",
+      "fitScore": 76,
+      "verdict": "Solid Compatibility",
+      "reasoning": "Understands relational querying caveats and missing data imputation strategies."
+    },
+    {
+      "track": "Web",
+      "fitScore": 68,
+      "verdict": "Moderate Foundations",
+      "reasoning": "Sound understanding of async event cycles; recommended to reinforce API contract design."
+    }
+  ],
+  "recommendedFirstRole": "AI / Machine Learning Engineer",
+  "keyAdvice": "Focus on turning your conceptual intuition into modular production code with unit tests and clear error handling."
+}

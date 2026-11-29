@@ -1,7 +1,7 @@
 const fs = require('fs');
-const path = require('path');
+const { resolveDataPath } = require('../config/dataPaths');
 
-const GRAPH_PATH = path.join(__dirname, '..', '..', 'data', 'skills_graph.json');
+const GRAPH_PATH = resolveDataPath('skills_graph.json');
 
 let aliasesMap = {};
 try {

@@ -1,0 +1,302 @@
+[
+  {
+    "id": "trial-aiml-1",
+    "careerTrack": "AI/ML",
+    "careerTitle": "AI & Machine Learning",
+    "trialNumber": 1,
+    "type": "reasoning",
+    "title": "Model Diagnostic: The Overfitting Curve",
+    "difficulty": "Beginner",
+    "baseElo": 1000,
+    "targetSkill": "Machine Learning",
+    "scenario": "You are reviewing training logs for an image classification model deployed by an intern.\n\n• Epoch 1:  Train Loss = 0.85  |  Validation Loss = 0.88  |  Val Acc = 64%\n• Epoch 5:  Train Loss = 0.31  |  Validation Loss = 0.42  |  Val Acc = 84%\n• Epoch 20: Train Loss = 0.04  |  Validation Loss = 1.42  |  Val Acc = 59%",
+    "question": "What primary phenomenon is happening after Epoch 5, and what is the single most appropriate immediate intervention?",
+    "options": [
+      {
+        "id": "A",
+        "text": "The model is underfitting due to low learning rate; increase the learning rate 10x and add more layers."
+      },
+      {
+        "id": "B",
+        "text": "The model is overfitting (memorizing training data); apply early stopping around Epoch 5, dropout regularization, or data augmentation.",
+        "isCorrect": true
+      },
+      {
+        "id": "C",
+        "text": "The validation set is corrupted; delete the validation split and train on 100% of the data combined."
+      },
+      {
+        "id": "D",
+        "text": "The loss function is diverging; switch from Cross-Entropy Loss to Mean Squared Error immediately."
+      }
+    ],
+    "hints": [
+      "Compare the direction of Training Loss vs Validation Loss between Epoch 5 and Epoch 20.",
+      "When training loss approaches zero while validation loss spikes upward, the model is memorizing training noise rather than generalizing.",
+      "Overfitting is mitigated by early stopping at the minimum validation loss (Epoch 5), adding dropout/weight decay, or augmenting training data."
+    ],
+    "misconceptions": {
+      "A": "Underfitting-confusion: Confused overfitting (near-zero train loss, rising val loss) with underfitting.",
+      "C": "Validation-leakage: Removing the validation split hides generalization failure instead of fixing it.",
+      "D": "Loss-function-mismatch: Switching classification loss to MSE does not address memorization."
+    },
+    "explanation": "Between Epoch 5 and Epoch 20, training loss drops to 0.04 while validation loss rises sharply from 0.42 to 1.42. The model is overfitting—memorizing training-specific noise. Early stopping around Epoch 5, dropout, L2 weight decay, and data augmentation restore generalization."
+  },
+  {
+    "id": "trial-aiml-2",
+    "careerTrack": "AI/ML",
+    "careerTitle": "AI & Machine Learning",
+    "trialNumber": 2,
+    "type": "coding",
+    "language": "python",
+    "title": "Core Algorithm: Cosine Similarity Metric",
+    "difficulty": "Intermediate",
+    "baseElo": 1100,
+    "targetSkill": "Python",
+    "scenario": "In modern RAG and semantic search pipelines, document retrieval ranks chunks by computing cosine similarity between query embeddings and document vectors.",
+    "instructions": "Implement `cosine_similarity(vec_a, vec_b)` in Python taking two equal-length lists of numbers. Return the cosine similarity rounded to 4 decimal places. If either vector has zero magnitude or is empty, return `0.0`.",
+    "starterCode": "import math\n\ndef cosine_similarity(vec_a, vec_b):\n    # Formula: (A · B) / (||A|| * ||B||)\n    # Return 0.0 if either vector is empty or has zero magnitude\n    if not vec_a or not vec_b:\n        return 0.0\n    \n    # Write your implementation below\n    pass\n",
+    "testCases": [
+      {
+        "input": "[[1.0, 0.0], [1.0, 0.0]]",
+        "expected": "1.0",
+        "call": "cosine_similarity([1.0, 0.0], [1.0, 0.0])"
+      },
+      {
+        "input": "[[1.0, 0.0], [0.0, 1.0]]",
+        "expected": "0.0",
+        "call": "cosine_similarity([1.0, 0.0], [0.0, 1.0])"
+      },
+      {
+        "input": "[[1.0, 2.0, 3.0], [2.0, 4.0, 6.0]]",
+        "expected": "1.0",
+        "call": "cosine_similarity([1.0, 2.0, 3.0], [2.0, 4.0, 6.0])"
+      },
+      {
+        "input": "[[0.0, 0.0], [1.0, 2.0]]",
+        "expected": "0.0",
+        "call": "cosine_similarity([0.0, 0.0], [1.0, 2.0])"
+      }
+    ],
+    "hints": [
+      "Compute the dot product: `dot = sum(a * b for a, b in zip(vec_a, vec_b))`.",
+      "Compute vector norms: `mag_a = math.sqrt(sum(x * x for x in vec_a))` and `mag_b = math.sqrt(sum(y * y for y in vec_b))`.",
+      "Guard against zero norm (`if mag_a == 0 or mag_b == 0: return 0.0`), then return `round(dot / (mag_a * mag_b), 4)`."
+    ],
+    "mcqFallback": {
+      "question": "What does a cosine similarity of 0.0 indicate between two non-zero vector embeddings?",
+      "options": [
+        { "id": "A", "text": "The vectors point in the exact same direction." },
+        { "id": "B", "text": "The vectors are orthogonal (perpendicular / uncorrelated in direction).", "isCorrect": true },
+        { "id": "C", "text": "The vectors point in opposite directions (180 degrees)." },
+        { "id": "D", "text": "One of the vectors has infinite magnitude." }
+      ]
+    },
+    "misconceptions": {
+      "zero_division": "Zero-norm-crash: Did not guard against zero vector magnitude before dividing, causing ZeroDivisionError.",
+      "euclidean_confusion": "Distance-vs-similarity: Computed Euclidean difference instead of dot product over product of norms.",
+      "rounding_omission": "Precision-mismatch: Returned unrounded float instead of rounding to 4 decimal places."
+    },
+    "explanation": "Cosine similarity measures directional alignment via dot(A, B) / (||A|| * ||B||). Guarding against zero-norm vectors prevents division by zero on empty or all-zero embeddings."
+  },
+  {
+    "id": "trial-data-1",
+    "careerTrack": "Data",
+    "careerTitle": "Data Analytics & Science",
+    "trialNumber": 1,
+    "type": "reasoning",
+    "title": "SQL Diagnostic: The Disappearing Customer Mystery",
+    "difficulty": "Beginner",
+    "baseElo": 1000,
+    "targetSkill": "SQL",
+    "scenario": "Your product manager wants a report of ALL registered users and their completed order amounts, including users with ZERO orders. An analyst ran:\n\nSELECT u.user_id, u.name, o.amount\nFROM users u\nLEFT JOIN orders o ON u.user_id = o.user_id\nWHERE o.status = 'completed';\n\nEvery user who has never placed an order vanished from the result set!",
+    "question": "Why did non-buying users disappear despite the LEFT JOIN, and what is the exact fix?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Replace LEFT JOIN with RIGHT JOIN on the orders table."
+      },
+      {
+        "id": "B",
+        "text": "The WHERE filter `o.status = 'completed'` drops NULL right-side rows after joining; move `AND o.status = 'completed'` into the LEFT JOIN ... ON clause.",
+        "isCorrect": true
+      },
+      {
+        "id": "C",
+        "text": "SQL cannot join tables when foreign keys have zero matching child rows."
+      },
+      {
+        "id": "D",
+        "text": "Add `GROUP BY u.user_id` at the bottom of the query to bring back filtered NULL rows."
+      }
+    ],
+    "hints": [
+      "In a LEFT JOIN, unmatched rows from `orders` are preserved with `NULL` in all `o.*` columns—including `o.status`.",
+      "SQL evaluates the `WHERE` clause AFTER constructing the joined table.",
+      "In `WHERE o.status = 'completed'`, `NULL = 'completed'` evaluates to UNKNOWN (falsy), stripping out every non-buyer! Moving the predicate into `ON u.user_id = o.user_id AND o.status = 'completed'` keeps unmatched left rows."
+    ],
+    "misconceptions": {
+      "A": "Join-direction-confusion: Reversing LEFT JOIN to RIGHT JOIN keeps orders without users, losing non-buying users completely.",
+      "C": "Outer-join-misunderstanding: Outer joins specifically exist to retain parent rows with zero matching child rows.",
+      "D": "GroupBy-fallacy: GROUP BY aggregates remaining rows AFTER WHERE has already discarded them."
+    },
+    "explanation": "Filtering a right-table column in `WHERE` rejects `NULL`-extended rows and silently turns a `LEFT JOIN` into an `INNER JOIN`. Placing `AND o.status = 'completed'` inside the `ON` condition filters orders during the join while preserving all users."
+  },
+  {
+    "id": "trial-data-2",
+    "careerTrack": "Data",
+    "careerTitle": "Data Analytics & Science",
+    "trialNumber": 2,
+    "type": "coding",
+    "language": "python",
+    "title": "Data Pipeline: Clean & Impute Telemetry",
+    "difficulty": "Intermediate",
+    "baseElo": 1100,
+    "targetSkill": "NumPy & Pandas",
+    "scenario": "Raw session-duration logs from mobile analytics contain missing (`None`) entries and corrupted negative timestamps. Build a clean data-sanitization step before computing retention metrics.",
+    "instructions": "Implement `clean_durations(values, default_value)` in Python. Return a new list of floats where any `None` or negative (`< 0`) items are replaced with `float(default_value)`, and all valid numbers are rounded to 1 decimal place.",
+    "starterCode": "def clean_durations(values, default_value):\n    # Replace None or negative numbers with float(default_value)\n    # Round valid numbers to 1 decimal place\n    cleaned = []\n    # Write your loop / comprehension below\n    return cleaned\n",
+    "testCases": [
+      {
+        "input": "[[12.47, None, -3.0, 45.21], 0.0]",
+        "expected": "[12.5, 0.0, 0.0, 45.2]",
+        "call": "clean_durations([12.47, None, -3.0, 45.21], 0.0)"
+      },
+      {
+        "input": "[[], 10.0]",
+        "expected": "[]",
+        "call": "clean_durations([], 10.0)"
+      },
+      {
+        "input": "[[None, None], 5.5]",
+        "expected": "[5.5, 5.5]",
+        "call": "clean_durations([None, None], 5.5)"
+      },
+      {
+        "input": "[[100.04, -0.5], 1.0]",
+        "expected": "[100.0, 1.0]",
+        "call": "clean_durations([100.04, -0.5], 1.0)"
+      }
+    ],
+    "hints": [
+      "Loop over each item `v` in `values`.",
+      "Check `if v is None or v < 0:` first (check `v is None` BEFORE `v < 0` to avoid TypeError!).",
+      "Append `round(float(default_value), 1)` for invalid entries and `round(float(v), 1)` for valid entries."
+    ],
+    "mcqFallback": {
+      "question": "When imputing missing values in a skewed revenue or session-duration column with extreme outliers, why is the Median preferred over the Mean?",
+      "options": [
+        { "id": "A", "text": "Median is always larger than the Mean." },
+        { "id": "B", "text": "Median is robust to extreme outliers and preserves central tendency without distortion.", "isCorrect": true },
+        { "id": "C", "text": "Mean cannot be computed on floating-point numbers." },
+        { "id": "D", "text": "Median automatically deletes duplicate rows." }
+      ]
+    },
+    "misconceptions": {
+      "negative_overlook": "Outlier-leakage: Handled None values but allowed negative durations into downstream metrics.",
+      "in_place_mutation": "Side-effect-mutation: Mutated the caller's input list instead of returning a new sanitized list.",
+      "type_coercion": "Null-comparison-order: Checked v < 0 before v is None, triggering TypeError on None."
+    },
+    "explanation": "Data pipelines must check `v is None` before numeric comparisons (`v < 0`) due to short-circuit evaluation, replacing invalid entries with the fallback value while rounding valid readings."
+  },
+  {
+    "id": "trial-web-1",
+    "careerTrack": "Web",
+    "careerTitle": "Web Development",
+    "trialNumber": 1,
+    "type": "reasoning",
+    "title": "Frontend Runtime: JS Event Loop & Microtasks",
+    "difficulty": "Beginner",
+    "baseElo": 1000,
+    "targetSkill": "JavaScript",
+    "scenario": "A web developer writes the following browser script while handling an API state update:\n\nconsole.log('1: Sync Start');\nsetTimeout(() => console.log('2: Timer Callback'), 0);\nPromise.resolve().then(() => console.log('3: Promise Microtask'));\nconsole.log('4: Sync End');",
+    "question": "In what exact sequence are these four lines printed to the browser console?",
+    "options": [
+      {
+        "id": "A",
+        "text": "1: Sync Start  →  2: Timer Callback  →  3: Promise Microtask  →  4: Sync End"
+      },
+      {
+        "id": "B",
+        "text": "1: Sync Start  →  4: Sync End  →  3: Promise Microtask  →  2: Timer Callback",
+        "isCorrect": true
+      },
+      {
+        "id": "C",
+        "text": "1: Sync Start  →  4: Sync End  →  2: Timer Callback  →  3: Promise Microtask"
+      },
+      {
+        "id": "D",
+        "text": "3: Promise Microtask  →  1: Sync Start  →  4: Sync End  →  2: Timer Callback"
+      }
+    ],
+    "hints": [
+      "Synchronous statements on the call stack always finish before any asynchronous callback runs.",
+      "Resolved `Promise.then` callbacks enter the Microtask Queue, whereas `setTimeout(..., 0)` enters the Macrotask (Task) Queue.",
+      "After synchronous code logs `1` and `4`, the Event Loop drains all Microtasks (`3`) before picking the next Macrotask (`2`)."
+    ],
+    "misconceptions": {
+      "A": "Zero-delay-fallacy: Assumed setTimeout(fn, 0) executes inline synchronously rather than queuing a macrotask.",
+      "C": "Queue-priority-inversion: Assumed macrotasks (setTimeout) run before microtasks (Promise.then).",
+      "D": "Async-preemption-fallacy: Assumed resolved Promises interrupt synchronous script execution."
+    },
+    "explanation": "JavaScript runs synchronous code to completion first (`1: Sync Start`, `4: Sync End`), then drains the entire Microtask Queue (`3: Promise Microtask`), and only then executes the next Macrotask (`2: Timer Callback`)."
+  },
+  {
+    "id": "trial-web-2",
+    "careerTrack": "Web",
+    "careerTitle": "Web Development",
+    "trialNumber": 2,
+    "type": "coding",
+    "language": "javascript",
+    "title": "Full-Stack API: URL Query String Parser",
+    "difficulty": "Intermediate",
+    "baseElo": 1100,
+    "targetSkill": "RESTful APIs",
+    "scenario": "Web routers and frontend state hooks frequently parse URL query strings like `?role=frontend&sort=desc&page=2` into clean key-value objects while ignoring malformed segments.",
+    "instructions": "Implement `parseQueryParams(queryString)` in JavaScript. Strip any leading `'?'`, split pairs by `'&'`, and return a plain object `{ key: value }`. Return `{}` for empty strings, and ignore malformed segments that do not contain `'='`.",
+    "starterCode": "function parseQueryParams(queryString) {\n  // Example: \"?role=frontend&page=2\" -> { role: \"frontend\", page: \"2\" }\n  if (!queryString) return {};\n  const result = {};\n  // Write your JavaScript implementation below\n  \n  return result;\n}\n",
+    "testCases": [
+      {
+        "input": "[\"role=frontend&sort=desc&page=2\"]",
+        "expected": "{\"page\":\"2\",\"role\":\"frontend\",\"sort\":\"desc\"}",
+        "call": "parseQueryParams(\"role=frontend&sort=desc&page=2\")"
+      },
+      {
+        "input": "[\"?search=react&filter=all\"]",
+        "expected": "{\"filter\":\"all\",\"search\":\"react\"}",
+        "call": "parseQueryParams(\"?search=react&filter=all\")"
+      },
+      {
+        "input": "[\"\"]",
+        "expected": "{}",
+        "call": "parseQueryParams(\"\")"
+      },
+      {
+        "input": "[\"invalidfragment&key=value\"]",
+        "expected": "{\"key\":\"value\"}",
+        "call": "parseQueryParams(\"invalidfragment&key=value\")"
+      }
+    ],
+    "hints": [
+      "Remove a leading `'?'` with `const clean = queryString.startsWith('?') ? queryString.slice(1) : queryString;`.",
+      "Split on `'&'` using `clean.split('&')` and loop through each segment.",
+      "Check `const eqIdx = part.indexOf('='); if (eqIdx > 0) { result[part.slice(0, eqIdx)] = part.slice(eqIdx + 1); }`."
+    ],
+    "mcqFallback": {
+      "question": "Which HTTP status code and method combination is standard when a REST endpoint creates a new resource?",
+      "options": [
+        { "id": "A", "text": "GET returning 204 No Content" },
+        { "id": "B", "text": "POST returning 201 Created", "isCorrect": true },
+        { "id": "C", "text": "DELETE returning 301 Moved Permanently" },
+        { "id": "D", "text": "HEAD returning 500 Internal Server Error" }
+      ]
+    },
+    "misconceptions": {
+      "leading_question_mark": "Query-prefix-bug: Forgot to strip leading '?', producing key '?search' instead of 'search'.",
+      "multiple_equals": "Split-truncation: Used split('=') without preserving '=' characters in values.",
+      "malformed_crash": "Missing-delimiter-bug: Added undefined keys when encountering segments without '='."
+    },
+    "explanation": "Clean URL query parsers strip any leading '?', split on '&', skip segments lacking '=', and split at the first '=' index so values remain intact."
+  }
+]

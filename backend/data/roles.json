@@ -1,0 +1,122 @@
+[
+  {
+    "id": "ai-ml-engineer",
+    "title": "AI / Machine Learning Engineer",
+    "careerTrack": "AI/ML",
+    "level": "Entry / Junior",
+    "description": "Designs, trains, evaluates, and deploys predictive ML models and deep neural networks to production pipelines.",
+    "marketDemand": "Very High",
+    "typicalHoursToLearn": 160,
+    "requiredSkills": [
+      { "name": "Python", "weight": 0.25, "category": "Languages", "requiredProficiency": "Advanced", "hoursToLearn": 40 },
+      { "name": "Machine Learning", "weight": 0.25, "category": "AI/ML Core", "requiredProficiency": "Intermediate", "hoursToLearn": 45 },
+      { "name": "NumPy & Pandas", "weight": 0.20, "category": "Data Processing", "requiredProficiency": "Intermediate", "hoursToLearn": 30 },
+      { "name": "Model Evaluation", "weight": 0.15, "category": "AI/ML Core", "requiredProficiency": "Intermediate", "hoursToLearn": 25 },
+      { "name": "Git", "weight": 0.15, "category": "DevOps & Tools", "requiredProficiency": "Foundational", "hoursToLearn": 20 }
+    ],
+    "preferredSkills": [
+      { "name": "PyTorch", "weight": 0.10, "hoursToLearn": 35 },
+      { "name": "Docker", "weight": 0.10, "hoursToLearn": 20 }
+    ]
+  },
+  {
+    "id": "ai-app-developer",
+    "title": "AI & LLM Application Developer",
+    "careerTrack": "AI/ML",
+    "level": "Entry / Junior",
+    "description": "Integrates Large Language Models, prompt chains, RAG pipelines, and vector databases into user-facing web applications.",
+    "marketDemand": "Extreme",
+    "typicalHoursToLearn": 140,
+    "requiredSkills": [
+      { "name": "Python", "weight": 0.25, "category": "Languages", "requiredProficiency": "Intermediate", "hoursToLearn": 35 },
+      { "name": "LLM Integration", "weight": 0.25, "category": "AI/ML Core", "requiredProficiency": "Intermediate", "hoursToLearn": 35 },
+      { "name": "RESTful APIs", "weight": 0.20, "category": "Backend", "requiredProficiency": "Intermediate", "hoursToLearn": 30 },
+      { "name": "Prompt Engineering", "weight": 0.15, "category": "AI/ML Core", "requiredProficiency": "Intermediate", "hoursToLearn": 20 },
+      { "name": "Git", "weight": 0.15, "category": "DevOps & Tools", "requiredProficiency": "Foundational", "hoursToLearn": 20 }
+    ],
+    "preferredSkills": [
+      { "name": "Vector Databases", "weight": 0.10, "hoursToLearn": 25 },
+      { "name": "FastAPI", "weight": 0.10, "hoursToLearn": 25 }
+    ]
+  },
+  {
+    "id": "data-analyst",
+    "title": "Data Analyst",
+    "careerTrack": "Data",
+    "level": "Entry / Junior",
+    "description": "Extracts insights from structured data, performs exploratory statistical analysis, and builds automated executive dashboards.",
+    "marketDemand": "High",
+    "typicalHoursToLearn": 120,
+    "requiredSkills": [
+      { "name": "SQL", "weight": 0.30, "category": "Databases", "requiredProficiency": "Intermediate", "hoursToLearn": 35 },
+      { "name": "Python", "weight": 0.25, "category": "Languages", "requiredProficiency": "Intermediate", "hoursToLearn": 30 },
+      { "name": "Data Visualization", "weight": 0.20, "category": "Data Analytics", "requiredProficiency": "Intermediate", "hoursToLearn": 25 },
+      { "name": "Statistical Analysis", "weight": 0.15, "category": "Data Analytics", "requiredProficiency": "Foundational", "hoursToLearn": 20 },
+      { "name": "Git", "weight": 0.10, "category": "DevOps & Tools", "requiredProficiency": "Foundational", "hoursToLearn": 10 }
+    ],
+    "preferredSkills": [
+      { "name": "Tableau", "weight": 0.10, "hoursToLearn": 20 },
+      { "name": "Power BI", "weight": 0.10, "hoursToLearn": 20 }
+    ]
+  },
+  {
+    "id": "data-scientist",
+    "title": "Data Scientist",
+    "careerTrack": "Data",
+    "level": "Entry / Junior",
+    "description": "Combines advanced statistical modeling, hypothesis testing, machine learning algorithms, and deep data curation.",
+    "marketDemand": "Very High",
+    "typicalHoursToLearn": 180,
+    "requiredSkills": [
+      { "name": "Python", "weight": 0.25, "category": "Languages", "requiredProficiency": "Advanced", "hoursToLearn": 40 },
+      { "name": "Statistical Analysis", "weight": 0.25, "category": "Data Analytics", "requiredProficiency": "Intermediate", "hoursToLearn": 40 },
+      { "name": "Machine Learning", "weight": 0.20, "category": "AI/ML Core", "requiredProficiency": "Intermediate", "hoursToLearn": 45 },
+      { "name": "SQL", "weight": 0.15, "category": "Databases", "requiredProficiency": "Intermediate", "hoursToLearn": 30 },
+      { "name": "NumPy & Pandas", "weight": 0.15, "category": "Data Processing", "requiredProficiency": "Intermediate", "hoursToLearn": 25 }
+    ],
+    "preferredSkills": [
+      { "name": "A/B Testing", "weight": 0.10, "hoursToLearn": 20 },
+      { "name": "BigQuery", "weight": 0.10, "hoursToLearn": 25 }
+    ]
+  },
+  {
+    "id": "frontend-developer",
+    "title": "Frontend Web Developer",
+    "careerTrack": "Web",
+    "level": "Entry / Junior",
+    "description": "Builds fast, accessible, responsive, and reactive modern browser experiences with clean UI architectures and RESTful APIs.",
+    "marketDemand": "High",
+    "typicalHoursToLearn": 130,
+    "requiredSkills": [
+      { "name": "JavaScript", "weight": 0.30, "category": "Frontend Core", "requiredProficiency": "Intermediate", "hoursToLearn": 40 },
+      { "name": "React", "weight": 0.25, "category": "Frontend Frameworks", "requiredProficiency": "Intermediate", "hoursToLearn": 35 },
+      { "name": "HTML & CSS", "weight": 0.20, "category": "Frontend Core", "requiredProficiency": "Intermediate", "hoursToLearn": 25 },
+      { "name": "RESTful APIs", "weight": 0.15, "category": "Networking", "requiredProficiency": "Foundational", "hoursToLearn": 15 },
+      { "name": "Git", "weight": 0.10, "category": "DevOps & Tools", "requiredProficiency": "Foundational", "hoursToLearn": 15 }
+    ],
+    "preferredSkills": [
+      { "name": "TypeScript", "weight": 0.10, "hoursToLearn": 25 },
+      { "name": "Tailwind CSS", "weight": 0.10, "hoursToLearn": 15 }
+    ]
+  },
+  {
+    "id": "fullstack-developer",
+    "title": "Full-Stack Web Developer",
+    "careerTrack": "Web",
+    "level": "Entry / Junior",
+    "description": "Develops complete end-to-end web applications covering responsive frontend interfaces, server-side APIs, and relational/document databases.",
+    "marketDemand": "Very High",
+    "typicalHoursToLearn": 170,
+    "requiredSkills": [
+      { "name": "JavaScript", "weight": 0.20, "category": "Frontend Core", "requiredProficiency": "Intermediate", "hoursToLearn": 35 },
+      { "name": "React", "weight": 0.20, "category": "Frontend Frameworks", "requiredProficiency": "Intermediate", "hoursToLearn": 35 },
+      { "name": "Node.js & Express", "weight": 0.25, "category": "Backend Core", "requiredProficiency": "Intermediate", "hoursToLearn": 40 },
+      { "name": "SQL", "weight": 0.20, "category": "Databases", "requiredProficiency": "Intermediate", "hoursToLearn": 35 },
+      { "name": "Git", "weight": 0.15, "category": "DevOps & Tools", "requiredProficiency": "Foundational", "hoursToLearn": 25 }
+    ],
+    "preferredSkills": [
+      { "name": "Docker", "weight": 0.10, "hoursToLearn": 20 },
+      { "name": "TypeScript", "weight": 0.10, "hoursToLearn": 25 }
+    ]
+  }
+]

@@ -1,11 +1,11 @@
 const fs = require('fs');
-const path = require('path');
 const { db } = require('../config/db');
+const { resolveDataPath } = require('../config/dataPaths');
 const { executeCodeSafely, updateEloRating, diagnoseMisconception } = require('../services/trialRunner.service');
 const { computeStudentSkillModel } = require('../services/skillModel.service');
 const { computeCareerFitMap } = require('../services/fitMap.service');
 
-const TRIALS_FILE = path.join(__dirname, '..', '..', 'data', 'trials.json');
+const TRIALS_FILE = resolveDataPath('trials.json');
 
 function loadTrials() {
   try {
