@@ -1,15 +1,16 @@
 # CareerLab — "Try Before You Choose"
 ### Evidence-First AI Career Discovery, Skill-Gap Diagnostics, Time-Fitted Roadmaps & Live Interview Coaching
 
+> 🌐 **Live Web App (Vercel):** **[https://career-lab-delta.vercel.app](https://career-lab-delta.vercel.app)**
 > 🎥 **Screen-Recording Demo Video (MP4):** **[Watch Demo Video on Google Drive](https://drive.google.com/file/d/1frWGp72dsJOWiV6voITvqtMsRTlKpTIX/view?usp=sharing)**
 > 📊 **Project Presentation Deck (`CareerLab.pptx`):** **[Download / View in Repo (`docs/CareerLab.pptx`)](./docs/CareerLab.pptx)** • **[Full Demo + PPT Google Drive Folder](https://drive.google.com/drive/folders/1wdtAQLN3zpdkwAlJfUV2X8Qq_YTl526l?usp=sharing)**
 
+[![Live Demo](https://img.shields.io/badge/Live%20App-career--lab--delta.vercel.app-000000?logo=vercel&logoColor=white)](https://career-lab-delta.vercel.app)
 [![Node.js](https://img.shields.io/badge/Backend-Node.js%20%2B%20Express%205-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React 19](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite%208-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Styling-Tailwind%20CSS%20v4%20%2B%20Framer%20Motion-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![AI Providers](https://img.shields.io/badge/AI-Groq%20%7C%20Gemini%203.8%20%7C%20Zero--Key%20Fallback-6366F1)](#6-ai-integration--every-ai-tool-used)
 [![Automated Tests](https://img.shields.io/badge/Tests-9%2F9%20Passing-10B981)](#8-local-setup--one-command-quickstart)
-[![Vercel Ready](https://img.shields.io/badge/Deploy-Vercel%20Serverless%20Ready-000000?logo=vercel&logoColor=white)](#9-deploying-to-vercel)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B.svg)](./LICENSE)
 
 ---
@@ -350,6 +351,8 @@ Open **`http://localhost:5173`** in your browser!
 ---
 
 ## 9. Deploying to Vercel (Multi-Service Project)
+
+Live Production Deployment: **[https://career-lab-delta.vercel.app](https://career-lab-delta.vercel.app)** (`GET /api/health` → live Express backend service)
 
 CareerLab is configured to deploy on **Vercel Services** (`vercel.json` at repo root) as two independent services under a single domain:
 - **`backend`** (`root: "backend"`, `framework: "express"`, `entrypoint: "server.js"`) — handles all `/api/(.*)` endpoints with self-contained catalog data in `backend/data/` and stateless JWT session hydration.
