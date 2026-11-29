@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Stepper from './components/Stepper';
 import InterviewCopilot from './components/InterviewCopilot';
+import WelcomePage from './pages/WelcomePage';
 import OnboardingPage from './pages/OnboardingPage';
 import TrialsPage from './pages/TrialsPage';
 import FitRevealPage from './pages/FitRevealPage';
@@ -12,41 +13,31 @@ import DashboardPage from './pages/DashboardPage';
 import { api, getCurrentUser, setCurrentUser, setToken } from './lib/api';
 
 export default function App() {
-  const [currentStep, setCurrentStep] = useState(1);
-  const [darkMode, setDarkMode] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0); // 0 = Welcome Screen
   const [isCoachOpen, setIsCoachOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [selectedRoleId, setSelectedRoleId] = useState('ai-ml-engineer');
 
   useEffect(() => {
-    // Check initial user session or login demo student
+    // Check initial user session or login demo student silently
     const existing = getCurrentUser();
     if (existing) {
       setUser(existing);
     } else {
-      handleLoadDemoStudent();
+      handleLoadDemoStudent(false);
     }
   }, []);
 
-  const toggleDarkMode = () => {
-    setDarkMode(prev => {
-      const next = !prev;
-      if (next) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-      return next;
-    });
-  };
-
-  const handleLoadDemoStudent = async () => {
+  const handleLoadDemoStudent = async (jumpToTrials = true) => {
     try {
       const res = await api.demoLogin();
       if (res.success && res.token) {
         setToken(res.token);
         setCurrentUser(res.user);
         setUser(res.user);
+        if (jumpToTrials) {
+          setCurrentStep(2); // Jump straight to Career Trials
+        }
       }
     } catch (e) {
       console.warn('Demo login notice:', e.message);
@@ -54,28 +45,35 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors`}>
+    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors">
       {/* Top Navbar */}
       <Navbar
-        darkMode={darkMode}
-        onToggleDarkMode={toggleDarkMode}
         onOpenCoach={() => setIsCoachOpen(true)}
-        onLoadDemoStudent={handleLoadDemoStudent}
+        onLoadDemoStudent={() => handleLoadDemoStudent(true)}
+        onGoHome={() => setCurrentStep(0)}
         currentUser={user}
       />
 
-      {/* Guided 7-Stage Stepper */}
+      {/* Guided Stepper */}
       <Stepper
         currentStep={currentStep}
         onSelectStep={(stepId) => setCurrentStep(stepId)}
       />
 
-      {/* Stage Views */}
+      {/* Active Stage Views */}
       <main className="pb-16">
+        {currentStep === 0 && (
+          <WelcomePage
+            onStartCustom={() => setCurrentStep(1)}
+            onStartDemo={() => handleLoadDemoStudent(true)}
+          />
+        )}
+
         {currentStep === 1 && (
           <OnboardingPage
             onComplete={() => setCurrentStep(2)}
-            onPreFillDemo={handleLoadDemoStudent}
+            onPreFillDemo={() => handleLoadDemoStudent(false)}
+            onGoBack={() => setCurrentStep(0)}
           />
         )}
 

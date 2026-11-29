@@ -50,7 +50,30 @@
       "createdAt": "2026-11-29T09:43:51.265Z"
     }
   ],
-  "trialAttempts": [],
+  "trialAttempts": [
+    {
+      "userId": "demo_student_01",
+      "trialId": "trial-aiml-1",
+      "trialTitle": "Model Diagnostic: The Overfitting Curve",
+      "careerTrack": "AI/ML",
+      "careerTitle": "AI & Machine Learning",
+      "trialNumber": 1,
+      "targetSkill": "Machine Learning",
+      "isCorrect": true,
+      "hintsUsed": 3,
+      "timeSpentSec": 16,
+      "energyRating": "fun",
+      "testResults": [],
+      "executionError": null,
+      "previousElo": 1000,
+      "newElo": 1016,
+      "misconceptionTag": null,
+      "explanation": "When training loss continues decreasing to near zero while validation loss rises from 0.88 to 1.42, the model has memorized the training sample noise (overfitting) rather than learning generalized features. Proper mitigations include early stopping, dropout, weight decay (L2 regularization), and data augmentation.",
+      "createdAt": "2026-11-29T12:31:30.540Z",
+      "id": "id_1795955490542_6g2e3",
+      "updatedAt": "2026-11-29T12:31:30.542Z"
+    }
+  ],
   "skillModels": [
     {
       "userId": "demo_student_01",
@@ -102,16 +125,949 @@
             }
           ],
           "isTrialVerified": false
+        },
+        {
+          "skillName": "Machine Learning",
+          "mastery": 85,
+          "confidence": 0.45,
+          "evidenceCount": 1,
+          "evidence": [
+            {
+              "type": "trial",
+              "score": 85,
+              "trialId": "trial-aiml-1",
+              "trialTitle": "Model Diagnostic: The Overfitting Curve",
+              "hintsUsed": 3,
+              "timeSpentSec": 16,
+              "energyRating": "fun",
+              "misconceptionTag": null,
+              "detail": "Hands-on trial verified (16s, 3 hints)",
+              "timestamp": "2026-11-29T12:31:30.540Z"
+            }
+          ],
+          "isTrialVerified": true
         }
       ],
-      "updatedAt": "2026-11-29T12:14:04.499Z",
+      "updatedAt": "2026-11-29T12:31:30.548Z",
       "id": "id_1795954444499_n323m",
       "createdAt": "2026-11-29T12:14:04.499Z"
     }
   ],
-  "fitMaps": [],
-  "analyses": [],
-  "roadmaps": [],
+  "fitMaps": [
+    {
+      "userId": "demo_student_01",
+      "topTrack": "AI/ML",
+      "topFitScore": 85,
+      "trackResults": [
+        {
+          "track": "AI/ML",
+          "hasCompletedTrials": true,
+          "compositeFitScore": 85,
+          "factorBreakdown": {
+            "performance": {
+              "score": 100,
+              "weight": 0.4,
+              "label": "Accuracy & Correctness"
+            },
+            "speed": {
+              "score": 100,
+              "weight": 0.2,
+              "label": "Speed & Fluidity"
+            },
+            "hintIndependence": {
+              "score": 25,
+              "weight": 0.2,
+              "label": "Hint Independence"
+            },
+            "enjoyment": {
+              "score": 100,
+              "weight": 0.2,
+              "label": "Energy & Enjoyment"
+            }
+          },
+          "trialsCount": 1
+        },
+        {
+          "track": "Data",
+          "hasCompletedTrials": false,
+          "compositeFitScore": 50,
+          "factorBreakdown": {
+            "performance": {
+              "score": 50,
+              "weight": 0.4,
+              "label": "Accuracy"
+            },
+            "speed": {
+              "score": 50,
+              "weight": 0.2,
+              "label": "Speed & Fluidity"
+            },
+            "hintIndependence": {
+              "score": 50,
+              "weight": 0.2,
+              "label": "Hint Independence"
+            },
+            "enjoyment": {
+              "score": 50,
+              "weight": 0.2,
+              "label": "Energy & Enjoyment"
+            }
+          },
+          "trialsCount": 0
+        },
+        {
+          "track": "Web",
+          "hasCompletedTrials": false,
+          "compositeFitScore": 50,
+          "factorBreakdown": {
+            "performance": {
+              "score": 50,
+              "weight": 0.4,
+              "label": "Accuracy"
+            },
+            "speed": {
+              "score": 50,
+              "weight": 0.2,
+              "label": "Speed & Fluidity"
+            },
+            "hintIndependence": {
+              "score": 50,
+              "weight": 0.2,
+              "label": "Hint Independence"
+            },
+            "enjoyment": {
+              "score": 50,
+              "weight": 0.2,
+              "label": "Energy & Enjoyment"
+            }
+          },
+          "trialsCount": 0
+        }
+      ],
+      "explanation": {
+        "summary": "Based on your hands-on trials across AI/ML, Data, and Web Development, you demonstrate strong analytical reasoning and natural affinity for data-driven problem solving.",
+        "topCareerTrack": "AI/ML",
+        "earlySignalDisclaimer": "Early Signal (6 mini-trials): Your scores reflect initial intuition and diagnostic problem-solving. Retake trials or complete recommended projects to continuously refine your signal.",
+        "trackFitHighlights": [
+          {
+            "track": "AI/ML",
+            "fitScore": 88,
+            "verdict": "Strong Natural Fit",
+            "reasoning": "High accuracy in diagnosing model overfitting dynamics and strong metric formulation capability."
+          },
+          {
+            "track": "Data",
+            "fitScore": 76,
+            "verdict": "Solid Compatibility",
+            "reasoning": "Understands relational querying caveats and missing data imputation strategies."
+          },
+          {
+            "track": "Web",
+            "fitScore": 68,
+            "verdict": "Moderate Foundations",
+            "reasoning": "Sound understanding of async event cycles; recommended to reinforce API contract design."
+          }
+        ],
+        "recommendedFirstRole": "AI / Machine Learning Engineer",
+        "keyAdvice": "Focus on turning your conceptual intuition into modular production code with unit tests and clear error handling."
+      },
+      "disclaimer": "Early Signal: Derived from short diagnostic mini-trials. Retake trials or build portfolio projects to continuously refine your signal.",
+      "updatedAt": "2026-11-29T12:31:30.572Z",
+      "id": "id_1795955414780_c7q5s",
+      "createdAt": "2026-11-29T12:30:14.781Z"
+    }
+  ],
+  "analyses": [
+    {
+      "userId": "demo_student_01",
+      "roleId": "ai-ml-engineer",
+      "roleTitle": "AI / Machine Learning Engineer",
+      "careerTrack": "AI/ML",
+      "readinessScore": 15,
+      "readinessLevel": "Foundation Required",
+      "badgeColor": "red",
+      "estimatedTimeToReadiness": "8 - 12 Weeks",
+      "counts": {
+        "totalRequired": 5,
+        "matchedCount": 0,
+        "weakCount": 1,
+        "missingCount": 4
+      },
+      "matchedSkills": [],
+      "weakSkills": [
+        {
+          "name": "Python",
+          "category": "Languages",
+          "mastery": 60,
+          "confidence": 0.2,
+          "weight": 0.25,
+          "status": "weak",
+          "misconceptionTag": null,
+          "hoursToLearn": 40,
+          "note": "Partial foundations (Mastery: 60%). Needs deliberate project practice."
+        }
+      ],
+      "missingSkills": [
+        {
+          "name": "Machine Learning",
+          "category": "AI/ML Core",
+          "mastery": 0,
+          "confidence": 0,
+          "weight": 0.25,
+          "status": "missing",
+          "priority": "Critical",
+          "hoursToLearn": 45,
+          "note": "Required core competency for AI / Machine Learning Engineer. Not yet evidenced in trials."
+        },
+        {
+          "name": "NumPy & Pandas",
+          "category": "Data Processing",
+          "mastery": 0,
+          "confidence": 0,
+          "weight": 0.2,
+          "status": "missing",
+          "priority": "High",
+          "hoursToLearn": 30,
+          "note": "Required core competency for AI / Machine Learning Engineer. Not yet evidenced in trials."
+        },
+        {
+          "name": "Model Evaluation",
+          "category": "AI/ML Core",
+          "mastery": 0,
+          "confidence": 0,
+          "weight": 0.15,
+          "status": "missing",
+          "priority": "High",
+          "hoursToLearn": 25,
+          "note": "Required core competency for AI / Machine Learning Engineer. Not yet evidenced in trials."
+        },
+        {
+          "name": "Git",
+          "category": "DevOps & Tools",
+          "mastery": 0,
+          "confidence": 0,
+          "weight": 0.15,
+          "status": "missing",
+          "priority": "High",
+          "hoursToLearn": 20,
+          "note": "Required core competency for AI / Machine Learning Engineer. Not yet evidenced in trials."
+        }
+      ],
+      "recommendations": [
+        "Priority 1: Begin guided study for missing critical skills: Machine Learning, NumPy & Pandas.",
+        "Strengthen weak foundations in Python through mini-assignments."
+      ],
+      "createdAt": "2026-11-29T12:30:23.316Z",
+      "id": "id_1795955423309_s3sky",
+      "updatedAt": "2026-11-29T12:30:23.319Z"
+    }
+  ],
+  "roadmaps": [
+    {
+      "userId": "demo_student_01",
+      "analysisId": "id_1795955423309_s3sky",
+      "targetRole": "AI / Machine Learning Engineer",
+      "careerTrack": "AI/ML",
+      "hoursPerWeek": 12,
+      "targetWeeks": 8,
+      "totalAvailableHours": 96,
+      "totalRequiredHours": 160,
+      "timeToReadyRange": "12 - 17 Weeks",
+      "isRealistic": false,
+      "realityCheck": {
+        "isRealistic": false,
+        "message": "Unrealistic time budget: Target of 8 weeks at 12 hrs/week provides 96 study hours, but mastering these competencies requires ~160 hours. At 12 hrs/week, you will realistically need 12 - 17 weeks.",
+        "realisticAlternative": {
+          "recommendedHoursPerWeek": 20,
+          "recommendedWeeks": 17,
+          "adjustedPlanDescription": "Increase study commitment to 20 hrs/week to hit your 8-week deadline, or pace over 17 weeks at your current 12 hrs/week."
+        }
+      },
+      "sequencedSkills": [
+        {
+          "skillName": "Python",
+          "status": "weak",
+          "priority": "High",
+          "hoursToLearn": 40,
+          "resource": {
+            "title": "Python 3 Official Tutorial & Practical Foundations",
+            "docsUrl": "https://docs.python.org/3/tutorial/",
+            "courseUrl": "https://www.freecodecamp.org/news/python-for-beginners-handbook/",
+            "provider": "Python Software Foundation & freeCodeCamp"
+          }
+        },
+        {
+          "skillName": "NumPy & Pandas",
+          "status": "missing",
+          "priority": "High",
+          "hoursToLearn": 30,
+          "resource": {
+            "title": "Data Manipulation, Wrangling, Series and DataFrames",
+            "docsUrl": "https://pandas.pydata.org/docs/user_guide/",
+            "courseUrl": "https://www.freecodecamp.org/news/how-to-analyze-data-with-python-pandas/",
+            "provider": "Pandas Development Team & freeCodeCamp"
+          }
+        },
+        {
+          "skillName": "Machine Learning",
+          "status": "missing",
+          "priority": "Critical",
+          "hoursToLearn": 45,
+          "resource": {
+            "title": "Scikit-Learn Machine Learning Guide & Pipelines",
+            "docsUrl": "https://scikit-learn.org/stable/user_guide.html",
+            "courseUrl": "https://www.freecodecamp.org/news/machine-learning-course-with-python/",
+            "provider": "Scikit-Learn & freeCodeCamp"
+          }
+        },
+        {
+          "skillName": "Git",
+          "status": "missing",
+          "priority": "High",
+          "hoursToLearn": 20,
+          "resource": {
+            "title": "Git Distributed Version Control & GitHub Collaborations",
+            "docsUrl": "https://git-scm.com/doc",
+            "courseUrl": "https://www.freecodecamp.org/news/git-and-github-for-beginners/",
+            "provider": "Git SCM & freeCodeCamp"
+          }
+        },
+        {
+          "skillName": "Model Evaluation",
+          "status": "missing",
+          "priority": "High",
+          "hoursToLearn": 25,
+          "resource": {
+            "title": "Metrics, Cross-Validation, ROC-AUC & Confusion Matrix",
+            "docsUrl": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+            "courseUrl": "https://scikit-learn.org/stable/tutorial/statistical_inference/model_selection.html",
+            "provider": "Scikit-Learn Community"
+          }
+        }
+      ],
+      "weeks": [
+        {
+          "weekNumber": 1,
+          "title": "Week 1: Core Competency Acceleration",
+          "focusSkills": [
+            "Python"
+          ],
+          "estimatedHours": 16,
+          "tasks": [
+            {
+              "id": "task_1795955426082_kkad_theory",
+              "title": "Core Foundations: Master Python",
+              "description": "Read official documentation and complete introductory exercises for Python.",
+              "skill": "Python",
+              "completed": false,
+              "resource": {
+                "title": "Python 3 Official Tutorial & Practical Foundations",
+                "docsUrl": "https://docs.python.org/3/tutorial/",
+                "courseUrl": "https://www.freecodecamp.org/news/python-for-beginners-handbook/",
+                "provider": "Python Software Foundation & freeCodeCamp"
+              },
+              "hours": 16
+            }
+          ]
+        },
+        {
+          "weekNumber": 2,
+          "title": "Week 2: Core Competency Acceleration",
+          "focusSkills": [
+            "Python"
+          ],
+          "estimatedHours": 24,
+          "tasks": [
+            {
+              "id": "task_1795955426082_tfq6_practice",
+              "title": "Hands-on Lab: Python Implementation",
+              "description": "Build functional code examples testing edge cases and API integration.",
+              "skill": "Python",
+              "completed": false,
+              "resource": {
+                "title": "Python 3 Official Tutorial & Practical Foundations",
+                "docsUrl": "https://docs.python.org/3/tutorial/",
+                "courseUrl": "https://www.freecodecamp.org/news/python-for-beginners-handbook/",
+                "provider": "Python Software Foundation & freeCodeCamp"
+              },
+              "hours": 24
+            }
+          ]
+        },
+        {
+          "weekNumber": 3,
+          "title": "Week 3: Core Competency Acceleration",
+          "focusSkills": [
+            "NumPy & Pandas"
+          ],
+          "estimatedHours": 12,
+          "tasks": [
+            {
+              "id": "task_1795955426082_7hd3_theory",
+              "title": "Core Foundations: Master NumPy & Pandas",
+              "description": "Read official documentation and complete introductory exercises for NumPy & Pandas.",
+              "skill": "NumPy & Pandas",
+              "completed": false,
+              "resource": {
+                "title": "Data Manipulation, Wrangling, Series and DataFrames",
+                "docsUrl": "https://pandas.pydata.org/docs/user_guide/",
+                "courseUrl": "https://www.freecodecamp.org/news/how-to-analyze-data-with-python-pandas/",
+                "provider": "Pandas Development Team & freeCodeCamp"
+              },
+              "hours": 12
+            }
+          ]
+        },
+        {
+          "weekNumber": 4,
+          "title": "Week 4: Core Competency Acceleration",
+          "focusSkills": [
+            "NumPy & Pandas"
+          ],
+          "estimatedHours": 18,
+          "tasks": [
+            {
+              "id": "task_1795955426082_bgru_practice",
+              "title": "Hands-on Lab: NumPy & Pandas Implementation",
+              "description": "Build functional code examples testing edge cases and API integration.",
+              "skill": "NumPy & Pandas",
+              "completed": false,
+              "resource": {
+                "title": "Data Manipulation, Wrangling, Series and DataFrames",
+                "docsUrl": "https://pandas.pydata.org/docs/user_guide/",
+                "courseUrl": "https://www.freecodecamp.org/news/how-to-analyze-data-with-python-pandas/",
+                "provider": "Pandas Development Team & freeCodeCamp"
+              },
+              "hours": 18
+            }
+          ]
+        },
+        {
+          "weekNumber": 5,
+          "title": "Week 5: Core Competency Acceleration",
+          "focusSkills": [
+            "Machine Learning"
+          ],
+          "estimatedHours": 18,
+          "tasks": [
+            {
+              "id": "task_1795955426082_hpcv_theory",
+              "title": "Core Foundations: Master Machine Learning",
+              "description": "Read official documentation and complete introductory exercises for Machine Learning.",
+              "skill": "Machine Learning",
+              "completed": false,
+              "resource": {
+                "title": "Scikit-Learn Machine Learning Guide & Pipelines",
+                "docsUrl": "https://scikit-learn.org/stable/user_guide.html",
+                "courseUrl": "https://www.freecodecamp.org/news/machine-learning-course-with-python/",
+                "provider": "Scikit-Learn & freeCodeCamp"
+              },
+              "hours": 18
+            }
+          ]
+        },
+        {
+          "weekNumber": 6,
+          "title": "Week 6: Core Competency Acceleration",
+          "focusSkills": [
+            "Machine Learning"
+          ],
+          "estimatedHours": 27,
+          "tasks": [
+            {
+              "id": "task_1795955426082_qyxs_practice",
+              "title": "Hands-on Lab: Machine Learning Implementation",
+              "description": "Build functional code examples testing edge cases and API integration.",
+              "skill": "Machine Learning",
+              "completed": false,
+              "resource": {
+                "title": "Scikit-Learn Machine Learning Guide & Pipelines",
+                "docsUrl": "https://scikit-learn.org/stable/user_guide.html",
+                "courseUrl": "https://www.freecodecamp.org/news/machine-learning-course-with-python/",
+                "provider": "Scikit-Learn & freeCodeCamp"
+              },
+              "hours": 27
+            }
+          ]
+        },
+        {
+          "weekNumber": 7,
+          "title": "Week 7: Core Competency Acceleration",
+          "focusSkills": [
+            "Git"
+          ],
+          "estimatedHours": 8,
+          "tasks": [
+            {
+              "id": "task_1795955426082_ogcz_theory",
+              "title": "Core Foundations: Master Git",
+              "description": "Read official documentation and complete introductory exercises for Git.",
+              "skill": "Git",
+              "completed": false,
+              "resource": {
+                "title": "Git Distributed Version Control & GitHub Collaborations",
+                "docsUrl": "https://git-scm.com/doc",
+                "courseUrl": "https://www.freecodecamp.org/news/git-and-github-for-beginners/",
+                "provider": "Git SCM & freeCodeCamp"
+              },
+              "hours": 8
+            }
+          ]
+        },
+        {
+          "weekNumber": 8,
+          "title": "Week 8: Core Competency Acceleration",
+          "focusSkills": [
+            "Git"
+          ],
+          "estimatedHours": 12,
+          "tasks": [
+            {
+              "id": "task_1795955426082_06z3_practice",
+              "title": "Hands-on Lab: Git Implementation",
+              "description": "Build functional code examples testing edge cases and API integration.",
+              "skill": "Git",
+              "completed": false,
+              "resource": {
+                "title": "Git Distributed Version Control & GitHub Collaborations",
+                "docsUrl": "https://git-scm.com/doc",
+                "courseUrl": "https://www.freecodecamp.org/news/git-and-github-for-beginners/",
+                "provider": "Git SCM & freeCodeCamp"
+              },
+              "hours": 12
+            }
+          ]
+        },
+        {
+          "weekNumber": 9,
+          "title": "Week 9: Core Competency Acceleration",
+          "focusSkills": [
+            "Model Evaluation"
+          ],
+          "estimatedHours": 10,
+          "tasks": [
+            {
+              "id": "task_1795955426082_mmp0_theory",
+              "title": "Core Foundations: Master Model Evaluation",
+              "description": "Read official documentation and complete introductory exercises for Model Evaluation.",
+              "skill": "Model Evaluation",
+              "completed": false,
+              "resource": {
+                "title": "Metrics, Cross-Validation, ROC-AUC & Confusion Matrix",
+                "docsUrl": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+                "courseUrl": "https://scikit-learn.org/stable/tutorial/statistical_inference/model_selection.html",
+                "provider": "Scikit-Learn Community"
+              },
+              "hours": 10
+            }
+          ]
+        },
+        {
+          "weekNumber": 10,
+          "title": "Week 10: Capstone Implementation & Review",
+          "focusSkills": [
+            "Model Evaluation"
+          ],
+          "estimatedHours": 15,
+          "tasks": [
+            {
+              "id": "task_1795955426082_qs7n_practice",
+              "title": "Hands-on Lab: Model Evaluation Implementation",
+              "description": "Build functional code examples testing edge cases and API integration.",
+              "skill": "Model Evaluation",
+              "completed": false,
+              "resource": {
+                "title": "Metrics, Cross-Validation, ROC-AUC & Confusion Matrix",
+                "docsUrl": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+                "courseUrl": "https://scikit-learn.org/stable/tutorial/statistical_inference/model_selection.html",
+                "provider": "Scikit-Learn Community"
+              },
+              "hours": 15
+            }
+          ]
+        }
+      ],
+      "recommendedProject": {
+        "id": "proj-rag-copilot",
+        "title": "Document RAG Intelligence Copilot",
+        "careerTrack": "AI/ML",
+        "difficulty": "Intermediate",
+        "estimatedHours": 24,
+        "targetSkills": [
+          "Python",
+          "LLM Integration",
+          "RESTful APIs",
+          "Prompt Engineering"
+        ],
+        "description": "Build an end-to-end question-answering assistant that chunks PDF/markdown documents, retrieves relevant context using vector similarity, and synthesizes citations with an LLM.",
+        "deliverables": [
+          "FastAPI or Express service accepting document uploads and queries",
+          "Chunking and embedding pipeline with metadata tracking",
+          "Grounded answer generation preventing hallucinations with exact source citations",
+          "Comprehensive GitHub README with architecture diagram"
+        ],
+        "rubric": "Code demonstrates proper error handling on token rate limits, clean prompt templates, and verifiable source citations."
+      },
+      "completedTasksCount": 0,
+      "totalTasksCount": 10,
+      "progressPercentage": 0,
+      "createdAt": "2026-11-29T12:30:26.082Z",
+      "id": "id_1795955426084_hd75y",
+      "updatedAt": "2026-11-29T12:30:26.084Z"
+    },
+    {
+      "userId": "demo_student_01",
+      "analysisId": "id_1795955423309_s3sky",
+      "targetRole": "AI / Machine Learning Engineer",
+      "careerTrack": "AI/ML",
+      "hoursPerWeek": 12,
+      "targetWeeks": 8,
+      "totalAvailableHours": 96,
+      "totalRequiredHours": 160,
+      "timeToReadyRange": "12 - 17 Weeks",
+      "isRealistic": false,
+      "realityCheck": {
+        "isRealistic": false,
+        "message": "Unrealistic time budget: Target of 8 weeks at 12 hrs/week provides 96 study hours, but mastering these competencies requires ~160 hours. At 12 hrs/week, you will realistically need 12 - 17 weeks.",
+        "realisticAlternative": {
+          "recommendedHoursPerWeek": 20,
+          "recommendedWeeks": 17,
+          "adjustedPlanDescription": "Increase study commitment to 20 hrs/week to hit your 8-week deadline, or pace over 17 weeks at your current 12 hrs/week."
+        }
+      },
+      "sequencedSkills": [
+        {
+          "skillName": "Python",
+          "status": "weak",
+          "priority": "High",
+          "hoursToLearn": 40,
+          "resource": {
+            "title": "Python 3 Official Tutorial & Practical Foundations",
+            "docsUrl": "https://docs.python.org/3/tutorial/",
+            "courseUrl": "https://www.freecodecamp.org/news/python-for-beginners-handbook/",
+            "provider": "Python Software Foundation & freeCodeCamp"
+          }
+        },
+        {
+          "skillName": "NumPy & Pandas",
+          "status": "missing",
+          "priority": "High",
+          "hoursToLearn": 30,
+          "resource": {
+            "title": "Data Manipulation, Wrangling, Series and DataFrames",
+            "docsUrl": "https://pandas.pydata.org/docs/user_guide/",
+            "courseUrl": "https://www.freecodecamp.org/news/how-to-analyze-data-with-python-pandas/",
+            "provider": "Pandas Development Team & freeCodeCamp"
+          }
+        },
+        {
+          "skillName": "Machine Learning",
+          "status": "missing",
+          "priority": "Critical",
+          "hoursToLearn": 45,
+          "resource": {
+            "title": "Scikit-Learn Machine Learning Guide & Pipelines",
+            "docsUrl": "https://scikit-learn.org/stable/user_guide.html",
+            "courseUrl": "https://www.freecodecamp.org/news/machine-learning-course-with-python/",
+            "provider": "Scikit-Learn & freeCodeCamp"
+          }
+        },
+        {
+          "skillName": "Git",
+          "status": "missing",
+          "priority": "High",
+          "hoursToLearn": 20,
+          "resource": {
+            "title": "Git Distributed Version Control & GitHub Collaborations",
+            "docsUrl": "https://git-scm.com/doc",
+            "courseUrl": "https://www.freecodecamp.org/news/git-and-github-for-beginners/",
+            "provider": "Git SCM & freeCodeCamp"
+          }
+        },
+        {
+          "skillName": "Model Evaluation",
+          "status": "missing",
+          "priority": "High",
+          "hoursToLearn": 25,
+          "resource": {
+            "title": "Metrics, Cross-Validation, ROC-AUC & Confusion Matrix",
+            "docsUrl": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+            "courseUrl": "https://scikit-learn.org/stable/tutorial/statistical_inference/model_selection.html",
+            "provider": "Scikit-Learn Community"
+          }
+        }
+      ],
+      "weeks": [
+        {
+          "weekNumber": 1,
+          "title": "Week 1: Core Competency Acceleration",
+          "focusSkills": [
+            "Python"
+          ],
+          "estimatedHours": 16,
+          "tasks": [
+            {
+              "id": "task_1795955426089_j0m3_theory",
+              "title": "Core Foundations: Master Python",
+              "description": "Read official documentation and complete introductory exercises for Python.",
+              "skill": "Python",
+              "completed": false,
+              "resource": {
+                "title": "Python 3 Official Tutorial & Practical Foundations",
+                "docsUrl": "https://docs.python.org/3/tutorial/",
+                "courseUrl": "https://www.freecodecamp.org/news/python-for-beginners-handbook/",
+                "provider": "Python Software Foundation & freeCodeCamp"
+              },
+              "hours": 16
+            }
+          ]
+        },
+        {
+          "weekNumber": 2,
+          "title": "Week 2: Core Competency Acceleration",
+          "focusSkills": [
+            "Python"
+          ],
+          "estimatedHours": 24,
+          "tasks": [
+            {
+              "id": "task_1795955426089_w1xb_practice",
+              "title": "Hands-on Lab: Python Implementation",
+              "description": "Build functional code examples testing edge cases and API integration.",
+              "skill": "Python",
+              "completed": false,
+              "resource": {
+                "title": "Python 3 Official Tutorial & Practical Foundations",
+                "docsUrl": "https://docs.python.org/3/tutorial/",
+                "courseUrl": "https://www.freecodecamp.org/news/python-for-beginners-handbook/",
+                "provider": "Python Software Foundation & freeCodeCamp"
+              },
+              "hours": 24
+            }
+          ]
+        },
+        {
+          "weekNumber": 3,
+          "title": "Week 3: Core Competency Acceleration",
+          "focusSkills": [
+            "NumPy & Pandas"
+          ],
+          "estimatedHours": 12,
+          "tasks": [
+            {
+              "id": "task_1795955426089_52bp_theory",
+              "title": "Core Foundations: Master NumPy & Pandas",
+              "description": "Read official documentation and complete introductory exercises for NumPy & Pandas.",
+              "skill": "NumPy & Pandas",
+              "completed": false,
+              "resource": {
+                "title": "Data Manipulation, Wrangling, Series and DataFrames",
+                "docsUrl": "https://pandas.pydata.org/docs/user_guide/",
+                "courseUrl": "https://www.freecodecamp.org/news/how-to-analyze-data-with-python-pandas/",
+                "provider": "Pandas Development Team & freeCodeCamp"
+              },
+              "hours": 12
+            }
+          ]
+        },
+        {
+          "weekNumber": 4,
+          "title": "Week 4: Core Competency Acceleration",
+          "focusSkills": [
+            "NumPy & Pandas"
+          ],
+          "estimatedHours": 18,
+          "tasks": [
+            {
+              "id": "task_1795955426089_hzpj_practice",
+              "title": "Hands-on Lab: NumPy & Pandas Implementation",
+              "description": "Build functional code examples testing edge cases and API integration.",
+              "skill": "NumPy & Pandas",
+              "completed": false,
+              "resource": {
+                "title": "Data Manipulation, Wrangling, Series and DataFrames",
+                "docsUrl": "https://pandas.pydata.org/docs/user_guide/",
+                "courseUrl": "https://www.freecodecamp.org/news/how-to-analyze-data-with-python-pandas/",
+                "provider": "Pandas Development Team & freeCodeCamp"
+              },
+              "hours": 18
+            }
+          ]
+        },
+        {
+          "weekNumber": 5,
+          "title": "Week 5: Core Competency Acceleration",
+          "focusSkills": [
+            "Machine Learning"
+          ],
+          "estimatedHours": 18,
+          "tasks": [
+            {
+              "id": "task_1795955426089_jr3q_theory",
+              "title": "Core Foundations: Master Machine Learning",
+              "description": "Read official documentation and complete introductory exercises for Machine Learning.",
+              "skill": "Machine Learning",
+              "completed": false,
+              "resource": {
+                "title": "Scikit-Learn Machine Learning Guide & Pipelines",
+                "docsUrl": "https://scikit-learn.org/stable/user_guide.html",
+                "courseUrl": "https://www.freecodecamp.org/news/machine-learning-course-with-python/",
+                "provider": "Scikit-Learn & freeCodeCamp"
+              },
+              "hours": 18
+            }
+          ]
+        },
+        {
+          "weekNumber": 6,
+          "title": "Week 6: Core Competency Acceleration",
+          "focusSkills": [
+            "Machine Learning"
+          ],
+          "estimatedHours": 27,
+          "tasks": [
+            {
+              "id": "task_1795955426089_byf8_practice",
+              "title": "Hands-on Lab: Machine Learning Implementation",
+              "description": "Build functional code examples testing edge cases and API integration.",
+              "skill": "Machine Learning",
+              "completed": false,
+              "resource": {
+                "title": "Scikit-Learn Machine Learning Guide & Pipelines",
+                "docsUrl": "https://scikit-learn.org/stable/user_guide.html",
+                "courseUrl": "https://www.freecodecamp.org/news/machine-learning-course-with-python/",
+                "provider": "Scikit-Learn & freeCodeCamp"
+              },
+              "hours": 27
+            }
+          ]
+        },
+        {
+          "weekNumber": 7,
+          "title": "Week 7: Core Competency Acceleration",
+          "focusSkills": [
+            "Git"
+          ],
+          "estimatedHours": 8,
+          "tasks": [
+            {
+              "id": "task_1795955426089_19y5_theory",
+              "title": "Core Foundations: Master Git",
+              "description": "Read official documentation and complete introductory exercises for Git.",
+              "skill": "Git",
+              "completed": false,
+              "resource": {
+                "title": "Git Distributed Version Control & GitHub Collaborations",
+                "docsUrl": "https://git-scm.com/doc",
+                "courseUrl": "https://www.freecodecamp.org/news/git-and-github-for-beginners/",
+                "provider": "Git SCM & freeCodeCamp"
+              },
+              "hours": 8
+            }
+          ]
+        },
+        {
+          "weekNumber": 8,
+          "title": "Week 8: Core Competency Acceleration",
+          "focusSkills": [
+            "Git"
+          ],
+          "estimatedHours": 12,
+          "tasks": [
+            {
+              "id": "task_1795955426089_scft_practice",
+              "title": "Hands-on Lab: Git Implementation",
+              "description": "Build functional code examples testing edge cases and API integration.",
+              "skill": "Git",
+              "completed": false,
+              "resource": {
+                "title": "Git Distributed Version Control & GitHub Collaborations",
+                "docsUrl": "https://git-scm.com/doc",
+                "courseUrl": "https://www.freecodecamp.org/news/git-and-github-for-beginners/",
+                "provider": "Git SCM & freeCodeCamp"
+              },
+              "hours": 12
+            }
+          ]
+        },
+        {
+          "weekNumber": 9,
+          "title": "Week 9: Core Competency Acceleration",
+          "focusSkills": [
+            "Model Evaluation"
+          ],
+          "estimatedHours": 10,
+          "tasks": [
+            {
+              "id": "task_1795955426089_9dt2_theory",
+              "title": "Core Foundations: Master Model Evaluation",
+              "description": "Read official documentation and complete introductory exercises for Model Evaluation.",
+              "skill": "Model Evaluation",
+              "completed": false,
+              "resource": {
+                "title": "Metrics, Cross-Validation, ROC-AUC & Confusion Matrix",
+                "docsUrl": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+                "courseUrl": "https://scikit-learn.org/stable/tutorial/statistical_inference/model_selection.html",
+                "provider": "Scikit-Learn Community"
+              },
+              "hours": 10
+            }
+          ]
+        },
+        {
+          "weekNumber": 10,
+          "title": "Week 10: Capstone Implementation & Review",
+          "focusSkills": [
+            "Model Evaluation"
+          ],
+          "estimatedHours": 15,
+          "tasks": [
+            {
+              "id": "task_1795955426089_m71f_practice",
+              "title": "Hands-on Lab: Model Evaluation Implementation",
+              "description": "Build functional code examples testing edge cases and API integration.",
+              "skill": "Model Evaluation",
+              "completed": false,
+              "resource": {
+                "title": "Metrics, Cross-Validation, ROC-AUC & Confusion Matrix",
+                "docsUrl": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+                "courseUrl": "https://scikit-learn.org/stable/tutorial/statistical_inference/model_selection.html",
+                "provider": "Scikit-Learn Community"
+              },
+              "hours": 15
+            }
+          ]
+        }
+      ],
+      "recommendedProject": {
+        "id": "proj-rag-copilot",
+        "title": "Document RAG Intelligence Copilot",
+        "careerTrack": "AI/ML",
+        "difficulty": "Intermediate",
+        "estimatedHours": 24,
+        "targetSkills": [
+          "Python",
+          "LLM Integration",
+          "RESTful APIs",
+          "Prompt Engineering"
+        ],
+        "description": "Build an end-to-end question-answering assistant that chunks PDF/markdown documents, retrieves relevant context using vector similarity, and synthesizes citations with an LLM.",
+        "deliverables": [
+          "FastAPI or Express service accepting document uploads and queries",
+          "Chunking and embedding pipeline with metadata tracking",
+          "Grounded answer generation preventing hallucinations with exact source citations",
+          "Comprehensive GitHub README with architecture diagram"
+        ],
+        "rubric": "Code demonstrates proper error handling on token rate limits, clean prompt templates, and verifiable source citations."
+      },
+      "completedTasksCount": 0,
+      "totalTasksCount": 10,
+      "progressPercentage": 0,
+      "createdAt": "2026-11-29T12:30:26.089Z",
+      "id": "id_1795955426091_uqy89",
+      "updatedAt": "2026-11-29T12:30:26.091Z"
+    }
+  ],
   "progress": [],
   "llmCache": []
 }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sliders, Sparkles, Plus, Check, ArrowRight, Loader2 } from 'lucide-react';
+import { Sliders, Sparkles, Plus, Check, Loader2, TrendingUp, Calendar } from 'lucide-react';
 import { api } from '../lib/api';
 
 const AVAILABLE_LEVERS = [
@@ -12,7 +12,7 @@ const AVAILABLE_LEVERS = [
   'Tailwind CSS'
 ];
 
-export default function WhatIfPanel({ currentRoleId, baselineScore = 55, onApplyAlternative }) {
+export default function WhatIfPanel({ currentRoleId, baselineScore = 55 }) {
   const [selectedSkills, setSelectedSkills] = useState(['Docker']);
   const [hoursPerWeek, setHoursPerWeek] = useState(14);
   const [simulation, setSimulation] = useState(null);
@@ -50,39 +50,46 @@ export default function WhatIfPanel({ currentRoleId, baselineScore = 55, onApply
   const simulatedScore = simulation ? simulation.simulatedScore : baselineScore;
 
   return (
-    <div className="bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 text-white rounded-2xl p-6 border border-indigo-500/30 shadow-xl space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="p-2 bg-indigo-500/20 text-indigo-400 rounded-lg">
+    <div className="bg-gradient-to-br from-indigo-50/80 via-white to-blue-50/60 text-slate-900 rounded-3xl p-6 sm:p-7 border border-indigo-200/90 shadow-sm space-y-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 bg-indigo-600 text-white rounded-2xl shadow-sm shadow-indigo-500/20">
             <Sliders className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              What-If Readiness Simulator
-              <span className="text-[10px] bg-indigo-500/30 text-indigo-300 font-mono px-2 py-0.5 rounded-full border border-indigo-400/30">
-                Code Computed
+            <div className="flex items-center gap-2">
+              <h3 className="text-base font-bold text-slate-900">
+                What-If Readiness Simulator
+              </h3>
+              <span className="text-[10px] bg-indigo-100 text-indigo-700 font-bold px-2 py-0.5 rounded-full border border-indigo-200">
+                Algorithmic Engine
               </span>
-            </h3>
-            <p className="text-xs text-slate-400">Model the impact of prospective skills before committing study time.</p>
+            </div>
+            <p className="text-xs text-slate-500 mt-0.5">Model the readiness impact of prospective competencies before spending study hours.</p>
           </div>
         </div>
 
-        <div className="text-right">
+        <div className="bg-white px-4 py-2.5 rounded-2xl border border-indigo-100 shadow-2xs text-right shrink-0">
           <div className="flex items-baseline gap-1 justify-end">
-            <span className="text-2xl font-black text-emerald-400">+{scoreDelta}%</span>
-            <span className="text-xs text-slate-400 font-medium">boost</span>
+            <span className="text-2xl font-black text-emerald-600">+{scoreDelta}%</span>
+            <span className="text-xs text-slate-500 font-medium">Readiness Boost</span>
           </div>
-          <span className="text-[11px] text-slate-300">
-            Projected: <strong className="text-white font-bold">{simulatedScore}% Readiness</strong>
+          <span className="text-[11px] text-slate-600 font-semibold block">
+            Projected Score: <strong className="text-slate-900 font-bold">{simulatedScore}%</strong>
           </span>
         </div>
       </div>
 
       {/* Slider for Hours/Week */}
-      <div className="space-y-2 bg-white/5 rounded-xl p-3 border border-white/10">
-        <div className="flex justify-between text-xs">
-          <span className="text-slate-300 font-medium">Study Commitment Pacing:</span>
-          <span className="font-bold text-indigo-300">{hoursPerWeek} hours / week</span>
+      <div className="space-y-2 bg-white rounded-2xl p-4 border border-indigo-100/80 shadow-2xs">
+        <div className="flex justify-between items-center text-xs">
+          <span className="text-slate-700 font-semibold flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+            Study Commitment:
+          </span>
+          <span className="font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-lg border border-indigo-100">
+            {hoursPerWeek} hours / week
+          </span>
         </div>
         <input
           type="range"
@@ -91,18 +98,18 @@ export default function WhatIfPanel({ currentRoleId, baselineScore = 55, onApply
           step="1"
           value={hoursPerWeek}
           onChange={(e) => setHoursPerWeek(Number(e.target.value))}
-          className="w-full accent-indigo-500 cursor-pointer h-2 bg-slate-700 rounded-lg"
+          className="w-full accent-indigo-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
         />
-        <div className="flex justify-between text-[10px] text-slate-400">
+        <div className="flex justify-between text-[10px] text-slate-400 font-medium">
           <span>Relaxed (4h)</span>
-          <span>Moderate (14h)</span>
-          <span>Intensive (35h)</span>
+          <span>Moderate Pacing (14h)</span>
+          <span>Intensive Bootcamp (35h)</span>
         </div>
       </div>
 
-      {/* Skill Levers */}
-      <div className="space-y-2">
-        <label className="text-xs font-semibold text-slate-300 block">
+      {/* Skill Levers Toggle */}
+      <div className="space-y-2.5">
+        <label className="text-xs font-bold text-slate-700 block uppercase tracking-wider">
           Toggle Prospective Competencies:
         </label>
         <div className="flex flex-wrap gap-2">
@@ -112,13 +119,13 @@ export default function WhatIfPanel({ currentRoleId, baselineScore = 55, onApply
               <button
                 key={skill}
                 onClick={() => toggleSkill(skill)}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                   active
-                    ? 'bg-indigo-600 text-white shadow-xs border border-indigo-400'
-                    : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10'
+                    ? 'bg-indigo-600 text-white shadow-xs border border-indigo-600'
+                    : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'
                 }`}
               >
-                {active ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                {active ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5 text-slate-400" />}
                 {skill}
               </button>
             );
@@ -128,17 +135,18 @@ export default function WhatIfPanel({ currentRoleId, baselineScore = 55, onApply
 
       {/* Impact Explanation */}
       {simulation && (
-        <div className="bg-indigo-900/30 border border-indigo-500/20 rounded-xl p-4 space-y-2 text-xs">
-          <div className="flex items-center gap-2 text-indigo-300 font-semibold">
-            <Sparkles className="w-4 h-4" />
-            <span>AI Strategic Impact:</span>
+        <div className="bg-white border border-indigo-100 rounded-2xl p-4 space-y-2 text-xs shadow-2xs">
+          <div className="flex items-center gap-1.5 text-indigo-700 font-bold">
+            <Sparkles className="w-4 h-4 text-indigo-600" />
+            <span>AI Strategic Impact Analysis:</span>
           </div>
-          <p className="text-slate-300 leading-relaxed">
+          <p className="text-slate-600 leading-relaxed">
             {simulation.explanation?.strategicAdvantage ||
-             `Adding ${selectedSkills.join(', ')} elevates your score to ${simulatedScore}%, satisfying critical requirements for ${simulation.roleTitle}.`}
+             `Acquiring ${selectedSkills.join(', ')} directly satisfies high-impact job criteria for ${simulation.roleTitle}, unlocking competitive readiness.`}
           </p>
-          <div className="pt-1 flex items-center justify-between text-[11px] text-indigo-300 font-medium">
-            <span>Projected Time-to-Ready: <strong>{simulation.projectedWeeksReady}</strong></span>
+          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium">
+            <span>Projected Time-to-Ready: <strong className="text-slate-900 font-bold">{simulation.projectedWeeksReady}</strong></span>
+            {loading && <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />}
           </div>
         </div>
       )}
