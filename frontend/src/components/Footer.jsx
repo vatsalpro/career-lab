@@ -3,7 +3,7 @@ import { Flame, ShieldCheck, CheckCircle2, Globe, Database, Cpu } from 'lucide-r
 
 export default function Footer({ onLaunchTrack, onSelectStep }) {
   return (
-    <footer className="bg-white border-t border-slate-200/90 mt-20">
+    <footer className="bg-white/75 backdrop-blur-xl border-t border-indigo-100/80 mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand Column */}

@@ -79,14 +79,18 @@ export default function ProjectsPage({ roleId, activeTrack, onProceedToDashboard
 
       {/* Projects Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {filtered.map(project => (
+        {filtered.map(project => {
+          const cardTint =
+            project.careerTrack === 'Web'
+              ? 'bg-gradient-to-br from-emerald-50/90 via-white/92 to-cyan-50/75 border-emerald-200/90'
+              : project.careerTrack === 'Data'
+              ? 'bg-gradient-to-br from-indigo-50/90 via-white/92 to-purple-50/75 border-indigo-200/90'
+              : 'bg-gradient-to-br from-sky-50/90 via-white/92 to-fuchsia-50/75 border-sky-200/90';
+
+          return (
           <div
             key={project.id}
-            className={`bg-white rounded-2xl p-6 sm:p-7 border flex flex-col justify-between space-y-5 transition-all ${
-              project.isPrimaryTrack
-                ? 'border-blue-500/70 shadow-sm'
-                : 'border-slate-200/90 shadow-2xs hover:border-slate-300'
-            }`}
+            className={`${cardTint} backdrop-blur-md rounded-3xl p-6 sm:p-7 border flex flex-col justify-between space-y-5 shadow-sm hover:shadow-lg transition-all`}
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
@@ -158,14 +162,15 @@ export default function ProjectsPage({ roleId, activeTrack, onProceedToDashboard
             <div className="pt-2">
               <button
                 onClick={onProceedToDashboard}
-                className="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-blue-600 text-white text-sm font-bold py-3 rounded-xl transition-colors"
+                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:from-indigo-700 hover:to-fuchsia-700 text-white text-sm font-extrabold py-3.5 rounded-2xl shadow-sm transition-all"
               >
                 <span>Track in Readiness Dashboard</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

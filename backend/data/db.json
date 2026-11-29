@@ -4,7 +4,7 @@
       "id": "demo_student_01",
       "name": "Arjun Mehta",
       "email": "demo@careerlab.local",
-      "password": "$2a$10$KhVj6qBltAY74vniGomJ8u9Fg12EHLwuyHeKWdZgwqh0HKWt0ko3O",
+      "password": "$2a$10$xCmaFIrKDZmOepDpoK.0WOK613Ketpy0fK.Nq3PxSSpsCKABLkhyW",
       "userRole": "Student",
       "education": {
         "degree": "B.Tech",
@@ -12,7 +12,7 @@
         "year": "2nd Year",
         "college": "Demo University of Technology"
       },
-      "createdAt": "2026-11-29T14:13:37.638Z"
+      "createdAt": "2026-11-29T14:30:37.777Z"
     }
   ],
   "profiles": [
@@ -47,7 +47,7 @@
       "careerGoal": "Not sure (Exploring options via Career Trials)",
       "hoursPerWeek": 12,
       "targetWeeks": 8,
-      "createdAt": "2026-11-29T14:13:37.638Z"
+      "createdAt": "2026-11-29T14:30:37.777Z"
     }
   ],
   "trialAttempts": [],

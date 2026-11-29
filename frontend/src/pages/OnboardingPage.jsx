@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   UserCheck,
-  Sparkles,
   Globe,
   Database,
   Cpu,
@@ -12,6 +12,7 @@ import {
   Loader2,
   Clock
 } from 'lucide-react';
+import CoachMascot from '../components/CoachMascot';
 import { api } from '../lib/api';
 
 const TRACK_CARDS = [
@@ -21,7 +22,10 @@ const TRACK_CARDS = [
     subtitle: 'Frontend & Full-Stack',
     desc: 'Starts with JavaScript Event Loop & URL Query Parser trials.',
     icon: Globe,
-    accent: 'emerald',
+    activeCls: 'border-emerald-500 bg-gradient-to-br from-emerald-50/95 via-white to-cyan-50/90 shadow-md shadow-emerald-500/10',
+    idleCls: 'border-emerald-200/70 bg-gradient-to-br from-emerald-50/40 to-white hover:border-emerald-300',
+    iconActiveCls: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white',
+    subCls: 'text-emerald-700',
     defaultRole: 'frontend-developer',
     firstTrials: ['JS Event Loop & Microtasks', 'URL Query String Parser (JS)']
   },
@@ -31,7 +35,10 @@ const TRACK_CARDS = [
     subtitle: 'SQL, Python & Statistics',
     desc: 'Starts with SQL LEFT JOIN Diagnostic & Data Imputation trials.',
     icon: Database,
-    accent: 'indigo',
+    activeCls: 'border-indigo-500 bg-gradient-to-br from-indigo-50/95 via-white to-purple-50/90 shadow-md shadow-indigo-500/10',
+    idleCls: 'border-indigo-200/70 bg-gradient-to-br from-indigo-50/40 to-white hover:border-indigo-300',
+    iconActiveCls: 'bg-gradient-to-br from-indigo-500 to-violet-600 text-white',
+    subCls: 'text-indigo-700',
     defaultRole: 'data-analyst',
     firstTrials: ['SQL Disappearing Customer Mystery', 'Clean & Impute Telemetry (Python)']
   },
@@ -41,7 +48,10 @@ const TRACK_CARDS = [
     subtitle: 'ML Pipelines & LLMs',
     desc: 'Starts with Overfitting Curve Diagnostic & Cosine Similarity trials.',
     icon: Cpu,
-    accent: 'blue',
+    activeCls: 'border-fuchsia-500 bg-gradient-to-br from-sky-50/95 via-white to-fuchsia-50/90 shadow-md shadow-fuchsia-500/10',
+    idleCls: 'border-sky-200/70 bg-gradient-to-br from-sky-50/40 to-white hover:border-sky-300',
+    iconActiveCls: 'bg-gradient-to-br from-blue-600 to-fuchsia-600 text-white',
+    subCls: 'text-fuchsia-700',
     defaultRole: 'ai-ml-engineer',
     firstTrials: ['Model Overfitting Diagnostic', 'Cosine Similarity Metric (Python)']
   },
@@ -51,7 +61,10 @@ const TRACK_CARDS = [
     subtitle: 'Try Before You Choose',
     desc: 'Take all 6 mini-trials across Web, Data, and AI/ML to discover your best fit.',
     icon: Compass,
-    accent: 'violet',
+    activeCls: 'border-amber-500 bg-gradient-to-br from-amber-50/95 via-white to-pink-50/85 shadow-md shadow-amber-500/10',
+    idleCls: 'border-amber-200/70 bg-gradient-to-br from-amber-50/40 to-white hover:border-amber-300',
+    iconActiveCls: 'bg-gradient-to-br from-amber-500 to-rose-500 text-white',
+    subCls: 'text-amber-700',
     defaultRole: 'frontend-developer',
     firstTrials: ['All 6 Mini-Trials (Web, Data & AI/ML)']
   }
@@ -208,14 +221,14 @@ export default function OnboardingPage({ initialTrack = 'Explore', currentProfil
   const roleChoices = ROLE_OPTIONS_BY_TRACK[preferredTrack] || ROLE_OPTIONS_BY_TRACK.Web;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-in fade-in duration-300">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       {/* Top Page Title + Quick Scenario Presets */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+          <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-100/85 px-3 py-1 rounded-full">
             Step 1 of 7 • Student Profile & Track Selection
           </span>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-1">
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-2">
             Configure Your CareerLab Workspace
           </h1>
           <p className="text-sm sm:text-base text-slate-600 mt-1">
@@ -225,25 +238,25 @@ export default function OnboardingPage({ initialTrack = 'Explore', currentProfil
 
         {/* Instant Test Scenario Presets */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-slate-500 mr-1">Quick Fill:</span>
+          <span className="text-xs font-bold text-slate-600 mr-1">Quick Fill:</span>
           <button
             type="button"
             onClick={() => applyPreset('web')}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors"
+            className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-100/90 hover:bg-emerald-200/80 text-emerald-900 border border-emerald-300 transition-colors"
           >
             Web Dev Student
           </button>
           <button
             type="button"
             onClick={() => applyPreset('data')}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition-colors"
+            className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-100/90 hover:bg-indigo-200/80 text-indigo-900 border border-indigo-300 transition-colors"
           >
             Data Student
           </button>
           <button
             type="button"
             onClick={() => applyPreset('demo')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-100/90 hover:bg-amber-200/80 text-amber-950 border border-amber-300 transition-colors"
           >
             <UserCheck className="w-3.5 h-3.5" />
             <span>Demo Student (Undecided)</span>
@@ -255,9 +268,9 @@ export default function OnboardingPage({ initialTrack = 'Explore', currentProfil
         {/* Left Main Form (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
           {/* Card 1: Career Track Selection */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-7 space-y-5">
+          <div className="bg-white/85 backdrop-blur-xl rounded-3xl border border-white/90 shadow-md shadow-indigo-950/5 p-6 sm:p-7 space-y-5">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">1. Which career path do you want to evaluate?</h2>
+              <h2 className="text-lg font-extrabold text-slate-900">1. Which career world do you want to evaluate?</h2>
               <p className="text-sm text-slate-500 mt-0.5">
                 Your selection determines which hands-on trials run first and sets your initial role benchmark.
               </p>
@@ -268,42 +281,42 @@ export default function OnboardingPage({ initialTrack = 'Explore', currentProfil
                 const Icon = card.icon;
                 const selected = preferredTrack === card.id;
                 return (
-                  <button
+                  <motion.button
                     key={card.id}
                     type="button"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.99 }}
                     onClick={() => handleSelectTrack(card.id)}
-                    className={`text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3.5 ${
-                      selected
-                        ? 'border-blue-600 bg-blue-50/50 shadow-2xs'
-                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                    className={`text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 ${
+                      selected ? card.activeCls : card.idleCls
                     }`}
                   >
-                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                      selected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
+                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
+                      selected ? card.iconActiveCls : 'bg-white text-slate-600 border border-slate-200'
                     }`}>
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="space-y-0.5">
-                      <div className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                        <span>{card.title}</span>
+                      <div className="font-extrabold text-sm text-slate-900">
+                        {card.title}
                       </div>
-                      <div className="text-xs font-semibold text-blue-600">{card.subtitle}</div>
-                      <p className="text-xs text-slate-500 leading-relaxed pt-1">{card.desc}</p>
+                      <div className={`text-xs font-bold ${card.subCls}`}>{card.subtitle}</div>
+                      <p className="text-xs text-slate-600 leading-relaxed pt-1">{card.desc}</p>
                     </div>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
 
             {/* Target Role Dropdown */}
             <div className="pt-2">
-              <label className="block text-sm font-semibold text-slate-800 mb-1.5">
+              <label className="block text-sm font-bold text-slate-800 mb-1.5">
                 Target Job Role Benchmark
               </label>
               <select
                 value={targetRoleId}
                 onChange={(e) => setTargetRoleId(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                className="w-full bg-indigo-50/50 border border-indigo-200/80 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
               >
                 {roleChoices.map(r => (
                   <option key={r.id} value={r.id}>{r.title}</option>
@@ -313,9 +326,9 @@ export default function OnboardingPage({ initialTrack = 'Explore', currentProfil
           </div>
 
           {/* Card 2: Student Details & Self-Reported Skills */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-7 space-y-5">
+          <div className="bg-white/85 backdrop-blur-xl rounded-3xl border border-white/90 shadow-md shadow-indigo-950/5 p-6 sm:p-7 space-y-5">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">2. Your Background & Existing Skills</h2>
+              <h2 className="text-lg font-extrabold text-slate-900">2. Your Background & Existing Skills</h2>
               <p className="text-sm text-slate-500 mt-0.5">
                 Self-reported skills carry a 0.3× baseline weight; hands-on trial evidence carries 1.0× verified weight.
               </p>
@@ -331,7 +344,7 @@ export default function OnboardingPage({ initialTrack = 'Explore', currentProfil
                   placeholder="e.g., Riya Kapoor"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
                 />
               </div>
               <div>
@@ -342,7 +355,7 @@ export default function OnboardingPage({ initialTrack = 'Explore', currentProfil
                   type="text"
                   value={degree}
                   onChange={(e) => setDegree(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
                 />
               </div>
               <div>
@@ -352,7 +365,7 @@ export default function OnboardingPage({ initialTrack = 'Explore', currentProfil
                 <select
                   value={year}
                   onChange={(e) => setYear(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
                 >
                   <option>1st Year</option>
                   <option>2nd Year</option>
@@ -376,10 +389,10 @@ export default function OnboardingPage({ initialTrack = 'Explore', currentProfil
                       type="button"
                       key={skill}
                       onClick={() => toggleSkill(skill)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+                      className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-all ${
                         active
-                          ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
-                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                          ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-xs'
+                          : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40'
                       }`}
                     >
                       {skill}
@@ -406,7 +419,7 @@ export default function OnboardingPage({ initialTrack = 'Explore', currentProfil
                 <button
                   type="button"
                   onClick={handleAddCustomSkill}
-                  className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1"
+                  className="px-3.5 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-bold inline-flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add</span>
@@ -416,19 +429,19 @@ export default function OnboardingPage({ initialTrack = 'Explore', currentProfil
           </div>
 
           {/* Card 3: Weekly Time Commitment */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-7 space-y-5">
+          <div className="bg-white/85 backdrop-blur-xl rounded-3xl border border-white/90 shadow-md shadow-indigo-950/5 p-6 sm:p-7 space-y-5">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">3. Roadmap Time Budget</h2>
+              <h2 className="text-lg font-extrabold text-slate-900">3. Roadmap Time Budget</h2>
               <p className="text-sm text-slate-500 mt-0.5">
                 Used to fit your personalized weekly roadmap and run our mathematical Reality Check.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="space-y-2">
+              <div className="space-y-2 bg-sky-50/60 p-4 rounded-2xl border border-sky-200/70">
                 <div className="flex justify-between text-sm">
-                  <span className="font-semibold text-slate-700">Hours Available / Week</span>
-                  <span className="font-bold text-blue-600">{hoursPerWeek} hrs/wk</span>
+                  <span className="font-bold text-slate-700">Hours Available / Week</span>
+                  <span className="font-extrabold text-blue-700">{hoursPerWeek} hrs/wk</span>
                 </div>
                 <input
                   type="range"
@@ -436,14 +449,14 @@ export default function OnboardingPage({ initialTrack = 'Explore', currentProfil
                   max="35"
                   value={hoursPerWeek}
                   onChange={(e) => setHoursPerWeek(Number(e.target.value))}
-                  className="w-full accent-blue-600 h-2 bg-slate-200 rounded-lg cursor-pointer"
+                  className="w-full accent-indigo-600 h-2 bg-sky-200 rounded-lg cursor-pointer"
                 />
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2 bg-fuchsia-50/50 p-4 rounded-2xl border border-fuchsia-200/70">
                 <div className="flex justify-between text-sm">
-                  <span className="font-semibold text-slate-700">Target Horizon</span>
-                  <span className="font-bold text-blue-600">{targetWeeks} weeks</span>
+                  <span className="font-bold text-slate-700">Target Horizon</span>
+                  <span className="font-extrabold text-fuchsia-700">{targetWeeks} weeks</span>
                 </div>
                 <input
                   type="range"
@@ -451,77 +464,85 @@ export default function OnboardingPage({ initialTrack = 'Explore', currentProfil
                   max="20"
                   value={targetWeeks}
                   onChange={(e) => setTargetWeeks(Number(e.target.value))}
-                  className="w-full accent-blue-600 h-2 bg-slate-200 rounded-lg cursor-pointer"
+                  className="w-full accent-fuchsia-600 h-2 bg-fuchsia-200 rounded-lg cursor-pointer"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Right Sticky Live Summary Sidebar (4 cols) */}
-        <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Session Configuration
-              </span>
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                Ready
-              </span>
+        {/* Right Sticky Colorful Live Summary Sidebar (4 cols) */}
+        <div className="lg:col-span-4 lg:sticky lg:top-24">
+          <div className="bg-white/92 backdrop-blur-xl rounded-3xl border border-indigo-200/80 shadow-xl shadow-indigo-950/8 overflow-hidden">
+            {/* Colorful Banner with Lumi */}
+            <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-fuchsia-600 p-5 text-white flex items-center gap-3.5">
+              <CoachMascot size={42} mood="happy" interactive={false} />
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-indigo-100">
+                  Workspace Preview
+                </div>
+                <div className="font-display font-extrabold text-base">
+                  Ready to Launch! ✨
+                </div>
+              </div>
             </div>
 
-            <div className="space-y-3 text-sm">
-              <div>
-                <div className="text-xs text-slate-500">Student</div>
-                <div className="font-bold text-slate-900">
-                  {name.trim() || 'Student Explorer'} • {degree} ({year})
+            <div className="p-6 space-y-5">
+              <div className="space-y-3.5 text-sm">
+                <div>
+                  <div className="text-xs font-semibold text-slate-500">Student</div>
+                  <div className="font-extrabold text-slate-900">
+                    {name.trim() || 'Student Explorer'} • {degree} ({year})
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs font-semibold text-slate-500">Selected World</div>
+                  <div className="font-extrabold text-indigo-700">{activeCard.title}</div>
+                </div>
+
+                <div>
+                  <div className="text-xs font-semibold text-slate-500 mb-1.5">First Hands-On Trials Queued</div>
+                  <ul className="space-y-1.5">
+                    {activeCard.firstTrials.map(tr => (
+                      <li key={tr} className="flex items-center gap-2 text-xs font-bold text-slate-800 bg-indigo-50/60 px-3 py-2 rounded-xl border border-indigo-100">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <span>{tr}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-600">
+                  <span className="flex items-center gap-1.5 font-semibold">
+                    <Clock className="w-3.5 h-3.5 text-indigo-600" />
+                    Total Study Budget:
+                  </span>
+                  <strong className="text-slate-900 font-extrabold">{hoursPerWeek * targetWeeks} hours ({targetWeeks} wks)</strong>
                 </div>
               </div>
 
-              <div>
-                <div className="text-xs text-slate-500">Selected Track</div>
-                <div className="font-bold text-blue-700">{activeCard.title}</div>
-              </div>
-
-              <div>
-                <div className="text-xs text-slate-500 mb-1">First Hands-On Trials Queued</div>
-                <ul className="space-y-1.5">
-                  {activeCard.firstTrials.map(tr => (
-                    <li key={tr} className="flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                      <span>{tr}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-600">
-                <span className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-blue-600" />
-                  Total Study Budget:
-                </span>
-                <strong className="text-slate-900 font-bold">{hoursPerWeek * targetWeeks} hours ({targetWeeks} wks)</strong>
-              </div>
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                type="submit"
+                disabled={saving}
+                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-fuchsia-600 hover:from-blue-700 hover:to-fuchsia-700 disabled:opacity-50 text-white font-extrabold text-sm px-6 py-4 rounded-2xl shadow-lg shadow-indigo-600/25 transition-all"
+              >
+                {saving ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <>
+                    <span>
+                      {preferredTrack === 'Explore'
+                        ? 'Start 3-Track Discovery Trials'
+                        : `Start ${activeCard.title} Trials`}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </motion.button>
             </div>
-
-            <button
-              type="submit"
-              disabled={saving}
-              className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-md shadow-blue-600/20 transition-all"
-            >
-              {saving ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <>
-                  <span>
-                    {preferredTrack === 'Explore'
-                      ? 'Start 3-Track Discovery Trials'
-                      : `Start ${activeCard.title} Trials`}
-                  </span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
           </div>
         </div>
       </form>

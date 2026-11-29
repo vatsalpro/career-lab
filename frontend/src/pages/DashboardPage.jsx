@@ -100,45 +100,45 @@ export default function DashboardPage({ onRetakeTrials, onOpenCoach, onNavigateS
         </div>
       </div>
 
-      {/* Top 4 Metric Cards */}
+      {/* Top 4 Colorful Light Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs flex items-center justify-between">
+        <div className="bg-gradient-to-br from-sky-50/95 via-white/90 to-indigo-100/70 backdrop-blur-md rounded-3xl p-6 border border-sky-200/90 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Readiness Score</span>
+            <span className="text-xs font-extrabold uppercase tracking-wider text-sky-700">Readiness Score</span>
             <div className="text-3xl font-extrabold text-slate-900 mt-1">
               {stats.readinessScore ?? 0}%
             </div>
-            <span className="text-xs text-blue-600 font-semibold">{stats.readinessLevel}</span>
+            <span className="text-xs text-indigo-700 font-bold">{stats.readinessLevel}</span>
           </div>
           <ReadinessRing score={stats.readinessScore ?? 0} size={64} strokeWidth={7} label="" />
         </div>
 
-        <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs space-y-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Trials Passed</span>
-          <div className="text-3xl font-extrabold text-indigo-600">
+        <div className="bg-gradient-to-br from-violet-50/95 via-white/90 to-fuchsia-100/70 backdrop-blur-md rounded-3xl p-6 border border-violet-200/90 shadow-sm space-y-1">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-violet-700">Trials Passed</span>
+          <div className="text-3xl font-extrabold text-violet-700">
             {stats.passedTrialsCount ?? 0} / {stats.totalTrialsTaken ?? 0}
           </div>
-          <span className="text-xs text-slate-500 font-medium">
-            Diagnostic Accuracy: <strong className="text-slate-800">{stats.trialAccuracy || '0%'}</strong>
+          <span className="text-xs text-slate-600 font-medium">
+            Diagnostic Accuracy: <strong className="text-slate-900">{stats.trialAccuracy || '0%'}</strong>
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs space-y-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Roadmap Progress</span>
-          <div className="text-3xl font-extrabold text-emerald-600">
+        <div className="bg-gradient-to-br from-emerald-50/95 via-white/90 to-teal-100/70 backdrop-blur-md rounded-3xl p-6 border border-emerald-200/90 shadow-sm space-y-1">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Roadmap Progress</span>
+          <div className="text-3xl font-extrabold text-emerald-700">
             {stats.roadmapProgressPercentage ?? 0}%
           </div>
-          <span className="text-xs text-slate-500 font-medium">
+          <span className="text-xs text-slate-600 font-medium">
             {stats.completedTasksCount ?? 0} of {stats.totalTasksCount ?? 0} tasks checked
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs space-y-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Time to Ready</span>
+        <div className="bg-gradient-to-br from-amber-50/95 via-white/90 to-orange-100/70 backdrop-blur-md rounded-3xl p-6 border border-amber-200/90 shadow-sm space-y-1">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-amber-800">Time to Ready</span>
           <div className="text-2xl font-extrabold text-slate-900 pt-1">
             {stats.estimatedTimeToJobReadiness || '4 - 8 Weeks'}
           </div>
-          <span className="text-xs text-slate-500 font-medium">
+          <span className="text-xs text-slate-600 font-medium">
             Gap reduction: <strong className="text-emerald-700">{stats.skillGapReduction || '0%'}</strong>
           </span>
         </div>

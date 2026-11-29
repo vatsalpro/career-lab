@@ -199,21 +199,14 @@ export function FloatingCoachLauncher({ isOpen, onOpen }) {
         onClick={onOpen}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        whileHover={{ scale: 1.06, y: -2 }}
-        whileTap={{ scale: 0.95 }}
-        className="group relative flex items-center gap-2.5 bg-white/95 backdrop-blur-md hover:bg-white pl-2.5 pr-4 py-2 rounded-full shadow-xl shadow-indigo-500/15 border border-indigo-200/80 transition-colors"
+        whileHover={{ scale: 1.08, y: -3 }}
+        whileTap={{ scale: 0.94 }}
+        className="group relative w-14 h-14 flex items-center justify-center bg-white/95 backdrop-blur-md hover:bg-white rounded-full shadow-xl shadow-indigo-500/20 border-2 border-indigo-200/90 transition-colors"
         aria-label="Open Lumi Career & Interview Guide"
+        title="Ask Lumi — Career & Interview Guide"
       >
-        <CoachMascot size={38} mood={hovered ? 'happy' : 'idle'} interactive={false} />
-        <div className="text-left pr-0.5">
-          <div className="text-xs font-extrabold text-slate-900 leading-tight flex items-center gap-1">
-            <span>Ask Lumi</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          </div>
-          <div className="text-[10px] font-medium text-slate-500 leading-tight">
-            Career & Interview Guide
-          </div>
-        </div>
+        <CoachMascot size={40} mood={hovered ? 'happy' : 'idle'} interactive={false} />
+        <span className="absolute top-0.5 right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white" />
       </motion.button>
     </div>
   );

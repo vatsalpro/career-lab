@@ -13,6 +13,13 @@ const NAV_LINKS = [
   { id: 7, label: 'Dashboard' }
 ];
 
+const TRACK_BADGE_STYLES = {
+  Web: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+  Data: 'bg-indigo-50 border-indigo-200 text-indigo-800',
+  'AI/ML': 'bg-sky-50 border-sky-200 text-sky-800',
+  Explore: 'bg-fuchsia-50 border-fuchsia-200 text-fuchsia-800'
+};
+
 export default function Navbar({
   currentStep,
   onSelectStep,
@@ -30,8 +37,13 @@ export default function Navbar({
     setTimeout(() => setDemoLoadedRecently(false), 2500);
   };
 
+  const trackBadgeCls = TRACK_BADGE_STYLES[activeTrack] || TRACK_BADGE_STYLES.Web;
+
   return (
-    <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 shadow-2xs">
+    <header className="sticky top-0 z-40 bg-white/78 backdrop-blur-xl border-b border-white/80 shadow-xs">
+      {/* Sleek Multi-Color Aurora Accent Hairline */}
+      <div className="h-[2.5px] w-full bg-gradient-to-r from-sky-400 via-indigo-500 via-fuchsia-500 to-emerald-400" />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand */}
         <motion.button
@@ -40,13 +52,13 @@ export default function Navbar({
           onClick={() => onSelectStep(0)}
           className="flex items-center gap-2.5 text-left group shrink-0"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/25">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-500 to-fuchsia-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/25">
             <Flame className="w-4.5 h-4.5 fill-white" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <span className="font-display font-extrabold text-lg tracking-tight text-slate-900">
-                Career<span className="text-blue-600">Lab</span>
+                Career<span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-fuchsia-600">Lab</span>
               </span>
             </div>
             <p className="hidden xl:block text-[11px] text-slate-500 font-medium -mt-1">
@@ -55,23 +67,23 @@ export default function Navbar({
           </div>
         </motion.button>
 
-        {/* Desktop Primary Navigation with Animated Sliding Pill */}
-        <nav className="hidden lg:flex items-center gap-0.5 bg-slate-100/85 p-1 rounded-xl border border-slate-200/70">
+        {/* Desktop Primary Navigation with Colorful Sliding Pill */}
+        <nav className="hidden lg:flex items-center gap-0.5 bg-indigo-50/65 p-1 rounded-xl border border-indigo-100/90">
           {NAV_LINKS.map(link => {
             const active = currentStep === link.id || (link.id === 4 && currentStep === 3);
             return (
               <button
                 key={link.id}
                 onClick={() => onSelectStep(link.id)}
-                className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-                  active ? 'text-blue-700' : 'text-slate-600 hover:text-slate-900'
+                className={`relative px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
+                  active ? 'text-white' : 'text-slate-600 hover:text-indigo-900'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="topNavActivePill"
                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 bg-white rounded-lg shadow-2xs border border-slate-200/80"
+                    className="absolute inset-0 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 rounded-lg shadow-xs"
                   />
                 )}
                 <span className="relative z-10">{link.label}</span>
@@ -83,9 +95,9 @@ export default function Navbar({
         {/* Right Controls */}
         <div className="flex items-center gap-2.5 shrink-0">
           {activeTrack && (
-            <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs">
-              <Compass className="w-3.5 h-3.5 text-blue-600" />
-              <span>{activeTrack === 'Explore' ? 'Exploring All' : `${activeTrack} Track`}</span>
+            <span className={`hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold ${trackBadgeCls}`}>
+              <Compass className="w-3.5 h-3.5" />
+              <span>{activeTrack === 'Explore' ? 'All Tracks' : `${activeTrack} Track`}</span>
             </span>
           )}
 
@@ -94,17 +106,17 @@ export default function Navbar({
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.97 }}
             onClick={handleDemoClick}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
               demoLoadedRecently
                 ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                : 'bg-blue-50/90 hover:bg-blue-100/80 border-blue-200 text-blue-700'
+                : 'bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border-amber-200/90 text-amber-900 shadow-2xs'
             }`}
             title="Loads Arjun Mehta (B.Tech CS 2nd Year, AI + Problem Solving, Python + Maths, Goal: Not sure)"
           >
             {demoLoadedRecently ? (
               <Check className="w-3.5 h-3.5 text-emerald-600" />
             ) : (
-              <UserCheck className="w-3.5 h-3.5 text-blue-600" />
+              <UserCheck className="w-3.5 h-3.5 text-amber-600" />
             )}
             <span className="hidden sm:inline">
               {demoLoadedRecently ? 'Demo Active!' : 'Demo Student'}
@@ -116,7 +128,7 @@ export default function Navbar({
             whileHover={{ scale: 1.03, y: -1 }}
             whileTap={{ scale: 0.97 }}
             onClick={onOpenCoach}
-            className="flex items-center gap-2 pl-1.5 pr-3 py-1 bg-gradient-to-r from-indigo-50 via-white to-violet-50 hover:from-indigo-100/80 hover:to-violet-100/80 text-slate-800 rounded-full text-xs font-bold border border-indigo-200/90 shadow-2xs transition-colors"
+            className="flex items-center gap-2 pl-1.5 pr-3.5 py-1 bg-gradient-to-r from-indigo-50 via-fuchsia-50 to-sky-50 hover:from-indigo-100 hover:to-sky-100 text-slate-900 rounded-full text-xs font-extrabold border border-indigo-200 shadow-2xs transition-all"
             title="Chat with Lumi — Your Friendly Career & Interview Guide"
           >
             <CoachMascot size={28} />
@@ -127,10 +139,10 @@ export default function Navbar({
           {currentUser && (
             <button
               onClick={() => onSelectStep(1)}
-              className="hidden md:flex items-center gap-2 pl-2.5 border-l border-slate-200 text-xs hover:opacity-80 transition-opacity"
+              className="hidden md:flex items-center gap-2 pl-2.5 border-l border-slate-200/80 text-xs hover:opacity-85 transition-opacity"
               title="Edit Student Profile"
             >
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold flex items-center justify-center text-xs shadow-2xs">
+              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-600 via-violet-500 to-pink-500 text-white font-bold flex items-center justify-center text-xs shadow-xs">
                 {currentUser.name ? currentUser.name[0].toUpperCase() : 'S'}
               </div>
               <div className="text-left leading-tight">
@@ -147,7 +159,7 @@ export default function Navbar({
           {/* Mobile Hamburger */}
           <button
             onClick={() => setMobileMenuOpen(prev => !prev)}
-            className="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100"
+            className="lg:hidden p-2 rounded-xl border border-slate-200 bg-white/80 text-slate-600 hover:bg-slate-100"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -172,7 +184,7 @@ export default function Navbar({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
                   currentStep === link.id
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white'
                     : 'bg-slate-100 text-slate-700'
                 }`}
               >
